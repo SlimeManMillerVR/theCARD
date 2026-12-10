@@ -4,25 +4,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>theCARD</title>
+<title>THE CATCH</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
     background: #151515;
     color: white;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: Arial, sans-serif;
     min-height: 100vh;
     text-align: center;
 }
 
-header {
-    padding: 35px 15px 20px;
-}
+header { padding: 35px 15px 20px; }
 
 h1 {
     font-size: clamp(35px, 7vw, 65px);
@@ -57,29 +53,34 @@ h1 {
     justify-content: center;
     font-size: 25px;
     font-weight: 900;
-    letter-spacing: 2px;
-    box-shadow: 0 0 25px #000;
     cursor: pointer;
+    box-shadow: 0 0 25px #000;
     transition: 0.3s;
 }
 
-.pack:hover {
-    transform: translateY(-7px);
-}
+.pack:hover { transform: translateY(-5px); }
 
 button {
     background: white;
     color: black;
     border: none;
-    padding: 15px 45px;
-    font-size: 17px;
+    padding: 15px 35px;
+    font-size: 16px;
     font-weight: 900;
     cursor: pointer;
     margin: 15px;
 }
 
-button:hover {
-    background: #ccc;
+button:disabled {
+    background: #555;
+    color: #aaa;
+    cursor: not-allowed;
+}
+
+#cooldown {
+    color: #aaa;
+    font-size: 14px;
+    min-height: 20px;
 }
 
 #result {
@@ -97,7 +98,7 @@ button:hover {
     background: #292929;
     border: 4px solid #888;
     box-shadow: 0 0 25px #000;
-    animation: reveal 0.6s ease;
+    animation: reveal .6s ease;
 }
 
 .card-image {
@@ -114,33 +115,46 @@ button:hover {
 
 .card h2 {
     margin: 12px 0 5px;
-    font-size: 24px;
+    font-size: 22px;
 }
 
 .rarity {
-    font-size: 13px;
-    letter-spacing: 3px;
+    font-size: 12px;
+    letter-spacing: 2px;
     font-weight: bold;
 }
 
-.common {
-    border-color: #999;
-}
-
+.common { border-color: #999; }
 .uncommon {
     border-color: #45d477;
     box-shadow: 0 0 25px #248c49;
 }
-
 .legendary {
     border-color: #ffd700;
     box-shadow: 0 0 35px #d49b00;
-    background: linear-gradient(145deg, #403000, #171717);
 }
 
-.legendary .card-image {
-    background: linear-gradient(145deg, #806000, #302000);
+.gold {
+    background: linear-gradient(145deg, #5a4100, #171717);
+}
+
+.gold .card-image {
+    background: linear-gradient(145deg, #d6a900, #725000);
     border-color: gold;
+    color: white;
+}
+
+.gold.common { border-color: #e8c34c; }
+.gold.uncommon { border-color: #62d99b; }
+.gold.legendary {
+    border-color: #fff000;
+    box-shadow: 0 0 35px #ffd700;
+}
+
+.collection-title {
+    margin-top: 70px;
+    font-size: 24px;
+    letter-spacing: 4px;
 }
 
 #cards {
@@ -166,25 +180,24 @@ button:hover {
 }
 
 .small-card h3 {
-    font-size: 15px;
+    font-size: 14px;
     margin: 8px 0 4px;
+}
+
+.empty {
+    color: #777;
+    padding: 20px;
 }
 
 @keyframes reveal {
     from {
         opacity: 0;
-        transform: scale(0.5) rotateY(90deg);
+        transform: scale(.5) rotateY(90deg);
     }
     to {
         opacity: 1;
         transform: scale(1) rotateY(0);
     }
-}
-
-.collection-title {
-    margin-top: 70px;
-    font-size: 24px;
-    letter-spacing: 4px;
 }
 
 footer {
@@ -207,75 +220,100 @@ footer {
     THE<br>CATCH
 </div>
 
-<button onclick="openPack()">OPEN PACK</button>
+<button id="openButton" onclick="openPack()">OPEN PACK</button>
+<div id="cooldown"></div>
 
 <div id="result">
     <div id="revealedCard"></div>
-    <button onclick="openPack()">OPEN ANOTHER</button>
 </div>
 
-<h2 class="collection-title">CARD COLLECTION</h2>
-
+<h2 class="collection-title">YOUR COLLECTION</h2>
 <div id="cards"></div>
 
-<footer>
-    THE CATCH © 2026
-</footer>
+<footer>THE CATCH © 2026</footer>
 
 <script>
 const characters = [
-    {
-        name: "ROWAN",
-        rarity: "COMMON",
-        chance: 40,
-        symbol: "R",
-        class: "common"
-    },
-    {
-        name: "DOEMP",
-        rarity: "COMMON",
-        chance: 30,
-        symbol: "D",
-        class: "common"
-    },
-    {
-        name: "SLIME",
-        rarity: "UNCOMMON",
-        chance: 25,
-        symbol: "S",
-        class: "uncommon"
-    },
-    {
-        name: "COOLEST",
-        rarity: "LEGENDARY",
-        chance: 5,
-        symbol: "C",
-        class: "legendary"
-    }
+    { name:"ROWAN", rarity:"COMMON", chance:40, symbol:"R", style:"common" },
+    { name:"DOEMP", rarity:"COMMON", chance:30, symbol:"D", style:"common" },
+    { name:"SLIME", rarity:"UNCOMMON", chance:25, symbol:"S", style:"uncommon" },
+    { name:"COOLEST", rarity:"LEGENDARY", chance:5, symbol:"C", style:"legendary" },
+
+    { name:"ROWAN GOLD", rarity:"GOLD COMMON", chance:20, symbol:"R", style:"common gold" },
+    { name:"DOEMP GOLD", rarity:"GOLD COMMON", chance:15, symbol:"D", style:"common gold" },
+    { name:"SLIME GOLD", rarity:"GOLD UNCOMMON", chance:5, symbol:"S", style:"uncommon gold" },
+    { name:"COOLEST GOLD", rarity:"GOLD LEGENDARY", chance:1, symbol:"C", style:"legendary gold" }
 ];
 
-let collection = [];
+let collection = {};
+
+try {
+    collection = JSON.parse(localStorage.getItem("theCatchCollection")) || {};
+} catch {
+    collection = {};
+}
+
+let cooldownActive = false;
+
+function saveCollection() {
+    localStorage.setItem(
+        "theCatchCollection",
+        JSON.stringify(collection)
+    );
+}
 
 function openPack() {
-    const random = Math.random() * 100;
-    let total = 0;
-    let selected;
+    if (cooldownActive) return;
+
+    cooldownActive = true;
+
+    const button = document.getElementById("openButton");
+    const cooldown = document.getElementById("cooldown");
+
+    button.disabled = true;
+
+    let timeLeft = 5;
+
+    cooldown.textContent = "NEXT PACK IN: " + timeLeft + "s";
+
+    const timer = setInterval(() => {
+        timeLeft--;
+
+        if (timeLeft > 0) {
+            cooldown.textContent = "NEXT PACK IN: " + timeLeft + "s";
+        } else {
+            clearInterval(timer);
+            cooldownActive = false;
+            button.disabled = false;
+            button.textContent = "OPEN PACK";
+            cooldown.textContent = "READY!";
+        }
+    }, 1000);
+
+    const totalChance = characters.reduce(
+        (sum, character) => sum + character.chance, 0
+    );
+
+    let random = Math.random() * totalChance;
+    let selected = characters[0];
 
     for (const character of characters) {
-        total += character.chance;
+        random -= character.chance;
 
-        if (random < total) {
+        if (random < 0) {
             selected = character;
             break;
         }
     }
 
-    collection.push(selected.name);
+    collection[selected.name] = (collection[selected.name] || 0) + 1;
+
+    saveCollection();
 
     document.getElementById("result").style.display = "block";
 
     document.getElementById("revealedCard").innerHTML = `
-        <div class="card ${selected.class}">
+        <div class="card ${selected.style}">
             <div class="rarity">${selected.rarity}</div>
             <div class="card-image">${selected.symbol}</div>
             <h2>${selected.name}</h2>
@@ -295,18 +333,23 @@ function updateCollection() {
     const container = document.getElementById("cards");
     container.innerHTML = "";
 
-    characters.forEach(character => {
-        const owned = collection.filter(
-            name => name === character.name
-        ).length;
+    let ownedCharacters = characters.filter(
+        character => collection[character.name] > 0
+    );
 
+    if (ownedCharacters.length === 0) {
+        container.innerHTML = '<div class="empty">NO CARDS YET</div>';
+        return;
+    }
+
+    ownedCharacters.forEach(character => {
         container.innerHTML += `
-            <div class="small-card ${character.class}">
+            <div class="small-card ${character.style}">
                 <div class="rarity">${character.rarity}</div>
                 <div class="card-image">${character.symbol}</div>
                 <h3>${character.name}</h3>
                 <div style="font-size:12px;color:#aaa">
-                    OWNED: ${owned}
+                    OWNED: ${collection[character.name]}
                 </div>
             </div>
         `;
@@ -318,3 +361,4 @@ updateCollection();
 
 </body>
 </html>
+
