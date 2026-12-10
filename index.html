@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>theCARD</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #151515;
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    min-height: 100vh;
+    text-align: center;
+}
+
+header {
+    padding: 35px 15px 20px;
+}
+
+h1 {
+    font-size: clamp(35px, 7vw, 65px);
+    font-weight: 1000;
+    letter-spacing: 5px;
+    margin: 0;
+}
+
+.line {
+    width: 75%;
+    max-width: 500px;
+    height: 3px;
+    background: white;
+    margin: 20px auto;
+}
+
+.subtitle {
+    color: #aaa;
+    font-size: 14px;
+    letter-spacing: 3px;
+}
+
+.pack {
+    width: 170px;
+    height: 235px;
+    margin: 35px auto 20px;
+    background: linear-gradient(145deg, #343434, #111);
+    border: 3px solid white;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    box-shadow: 0 0 25px #000;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.pack:hover {
+    transform: translateY(-7px);
+}
+
+button {
+    background: white;
+    color: black;
+    border: none;
+    padding: 15px 45px;
+    font-size: 17px;
+    font-weight: 900;
+    cursor: pointer;
+    margin: 15px;
+}
+
+button:hover {
+    background: #ccc;
+}
+
+#result {
+    display: none;
+    margin: 30px auto;
+}
+
+.card {
+    width: 230px;
+    height: 330px;
+    margin: auto;
+    border-radius: 13px;
+    padding: 12px;
+    color: white;
+    background: #292929;
+    border: 4px solid #888;
+    box-shadow: 0 0 25px #000;
+    animation: reveal 0.6s ease;
+}
+
+.card-image {
+    height: 215px;
+    background: #414141;
+    border: 2px solid #777;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 65px;
+    font-weight: bold;
+    margin-top: 8px;
+}
+
+.card h2 {
+    margin: 12px 0 5px;
+    font-size: 24px;
+}
+
+.rarity {
+    font-size: 13px;
+    letter-spacing: 3px;
+    font-weight: bold;
+}
+
+.common {
+    border-color: #999;
+}
+
+.uncommon {
+    border-color: #45d477;
+    box-shadow: 0 0 25px #248c49;
+}
+
+.legendary {
+    border-color: #ffd700;
+    box-shadow: 0 0 35px #d49b00;
+    background: linear-gradient(145deg, #403000, #171717);
+}
+
+.legendary .card-image {
+    background: linear-gradient(145deg, #806000, #302000);
+    border-color: gold;
+}
+
+#cards {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 20px;
+}
+
+.small-card {
+    width: 145px;
+    height: 205px;
+    border: 2px solid #777;
+    border-radius: 9px;
+    background: #292929;
+    padding: 10px;
+}
+
+.small-card .card-image {
+    height: 120px;
+    font-size: 35px;
+}
+
+.small-card h3 {
+    font-size: 15px;
+    margin: 8px 0 4px;
+}
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        transform: scale(0.5) rotateY(90deg);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) rotateY(0);
+    }
+}
+
+.collection-title {
+    margin-top: 70px;
+    font-size: 24px;
+    letter-spacing: 4px;
+}
+
+footer {
+    color: #666;
+    padding: 35px;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>THE CATCH</h1>
+    <div class="line"></div>
+    <div class="subtitle">CARD COLLECTION</div>
+</header>
+
+<div class="pack" onclick="openPack()">
+    THE<br>CATCH
+</div>
+
+<button onclick="openPack()">OPEN PACK</button>
+
+<div id="result">
+    <div id="revealedCard"></div>
+    <button onclick="openPack()">OPEN ANOTHER</button>
+</div>
+
+<h2 class="collection-title">CARD COLLECTION</h2>
+
+<div id="cards"></div>
+
+<footer>
+    THE CATCH © 2026
+</footer>
+
+<script>
+const characters = [
+    {
+        name: "ROWAN",
+        rarity: "COMMON",
+        chance: 40,
+        symbol: "R",
+        class: "common"
+    },
+    {
+        name: "DOEMP",
+        rarity: "COMMON",
+        chance: 30,
+        symbol: "D",
+        class: "common"
+    },
+    {
+        name: "SLIME",
+        rarity: "UNCOMMON",
+        chance: 25,
+        symbol: "S",
+        class: "uncommon"
+    },
+    {
+        name: "COOLEST",
+        rarity: "LEGENDARY",
+        chance: 5,
+        symbol: "C",
+        class: "legendary"
+    }
+];
+
+let collection = [];
+
+function openPack() {
+    const random = Math.random() * 100;
+    let total = 0;
+    let selected;
+
+    for (const character of characters) {
+        total += character.chance;
+
+        if (random < total) {
+            selected = character;
+            break;
+        }
+    }
+
+    collection.push(selected.name);
+
+    document.getElementById("result").style.display = "block";
+
+    document.getElementById("revealedCard").innerHTML = `
+        <div class="card ${selected.class}">
+            <div class="rarity">${selected.rarity}</div>
+            <div class="card-image">${selected.symbol}</div>
+            <h2>${selected.name}</h2>
+            <div class="rarity">${selected.rarity}</div>
+        </div>
+    `;
+
+    updateCollection();
+
+    document.getElementById("result").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+}
+
+function updateCollection() {
+    const container = document.getElementById("cards");
+    container.innerHTML = "";
+
+    characters.forEach(character => {
+        const owned = collection.filter(
+            name => name === character.name
+        ).length;
+
+        container.innerHTML += `
+            <div class="small-card ${character.class}">
+                <div class="rarity">${character.rarity}</div>
+                <div class="card-image">${character.symbol}</div>
+                <h3>${character.name}</h3>
+                <div style="font-size:12px;color:#aaa">
+                    OWNED: ${owned}
+                </div>
+            </div>
+        `;
+    });
+}
+
+updateCollection();
+</script>
+
+</body>
+</html>
