@@ -490,8 +490,12 @@ function createCard(character, ownedCount = 0, showOwned = false) {
         card.classList.add("not-owned");
     }
 
-    const shinyLabel = character.shiny ? "SHINY" : "NORMAL";
-
+    const cardType = character.shiny
+    ? "SHINY"
+    : character.gold
+        ? "GOLD"
+        : "NORMAL";
+    
     card.innerHTML = `
         <div class="card-symbol">${character.symbol}</div>
 
@@ -499,7 +503,7 @@ function createCard(character, ownedCount = 0, showOwned = false) {
 
         <div class="card-rarity">${character.rarity}</div>
 
-        <div class="card-type">${shinyLabel}</div>
+        <div class="card-type">${cardType}</div>
 
         <div class="card-pack">FROM: ${character.pack} PACK</div>
 
