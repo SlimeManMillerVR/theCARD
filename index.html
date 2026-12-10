@@ -90,7 +90,7 @@ button:disabled {
 
 .card {
     width: 230px;
-    height: 330px;
+    height: 350px;
     margin: auto;
     border-radius: 13px;
     padding: 12px;
@@ -102,7 +102,7 @@ button:disabled {
 }
 
 .card-image {
-    height: 215px;
+    height: 205px;
     background: #414141;
     border: 2px solid #777;
     display: flex;
@@ -124,11 +124,20 @@ button:disabled {
     font-weight: bold;
 }
 
+.pack-name {
+    font-size: 10px;
+    color: #aaa;
+    letter-spacing: 1px;
+    margin-top: 7px;
+}
+
 .common { border-color: #999; }
+
 .uncommon {
     border-color: #45d477;
     box-shadow: 0 0 25px #248c49;
 }
+
 .legendary {
     border-color: #ffd700;
     box-shadow: 0 0 35px #d49b00;
@@ -146,6 +155,7 @@ button:disabled {
 
 .gold.common { border-color: #e8c34c; }
 .gold.uncommon { border-color: #62d99b; }
+
 .gold.legendary {
     border-color: #fff000;
     box-shadow: 0 0 35px #ffd700;
@@ -166,8 +176,8 @@ button:disabled {
 }
 
 .small-card {
-    width: 145px;
-    height: 205px;
+    width: 155px;
+    min-height: 235px;
     border: 2px solid #777;
     border-radius: 9px;
     background: #292929;
@@ -184,9 +194,17 @@ button:disabled {
     margin: 8px 0 4px;
 }
 
+.small-card .pack-name {
+    font-size: 9px;
+}
+
 .empty {
     color: #777;
     padding: 20px;
+}
+
+#viewButton {
+    margin-top: 10px;
 }
 
 @keyframes reveal {
@@ -228,38 +246,59 @@ footer {
 </div>
 
 <h2 class="collection-title">YOUR COLLECTION</h2>
+
+<button id="viewButton" onclick="toggleCards()">
+    ALL CARDS
+</button>
+
 <div id="cards"></div>
 
 <footer>THE CATCH © 2026</footer>
 
 <script>
-const characters = [
-    { name:"ROWAN", rarity:"COMMON", chance:32, symbol:"R", style:"common" },
-    { name:"DOEMP", rarity:"COMMON", chance:24, symbol:"D", style:"common" },
-    { name:"SLIME", rarity:"UNCOMMON", chance:20, symbol:"S", style:"uncommon" },
-    { name:"COOLEST", rarity:"LEGENDARY", chance:4, symbol:"C", style:"legendary" },
 
-    { name:"ROWAN GOLD", rarity:"GOLD COMMON", chance:10, symbol:"R", style:"common gold" },
-    { name:"DOEMP GOLD", rarity:"GOLD COMMON", chance:7, symbol:"D", style:"common gold" },
-    { name:"SLIME GOLD", rarity:"GOLD UNCOMMON", chance:2.5, symbol:"S", style:"uncommon gold" },
-    { name:"COOLEST GOLD", rarity:"GOLD LEGENDARY", chance:0.5, symbol:"C", style:"legendary gold" }
+// ALL CARDS
+const characters = [
+    { name:"ROWAN", rarity:"COMMON", chance:32, symbol:"R", style:"common", pack:"THE CATCH PACK" },
+    { name:"DOEMP", rarity:"COMMON", chance:24, symbol:"D", style:"common", pack:"THE CATCH PACK" },
+    { name:"SLIME", rarity:"UNCOMMON", chance:20, symbol:"S", style:"uncommon", pack:"THE CATCH PACK" },
+    { name:"COOLEST", rarity:"LEGENDARY", chance:4, symbol:"C", style:"legendary", pack:"THE CATCH PACK" },
+
+    { name:"ROWAN GOLD", rarity:"GOLD COMMON", chance:10, symbol:"R", style:"common gold", pack:"THE CATCH PACK" },
+    { name:"DOEMP GOLD", rarity:"GOLD COMMON", chance:7, symbol:"D", style:"common gold", pack:"THE CATCH PACK" },
+    { name:"SLIME GOLD", rarity:"GOLD UNCOMMON", chance:2.5, symbol:"S", style:"uncommon gold", pack:"THE CATCH PACK" },
+    { name:"COOLEST GOLD", rarity:"GOLD LEGENDARY", chance:0.5, symbol:"C", style:"legendary gold", pack:"THE CATCH PACK" }
 ];
-    
+
+// LOAD SAVED COLLECTION
 let collection = {};
 
 try {
-    collection = JSON.parse(localStorage.getItem("theCatchCollection")) || {};
+    collection = JSON.parse(
+        localStorage.getItem("theCatchCollection")
+    ) || {};
 } catch {
     collection = {};
 }
 
-let cooldownActive = false;
-
+// SAVE COLLECTION
 function saveCollection() {
-    // No saving
+    try {
+        localStorage.setItem(
+            "theCatchCollection",
+            JSON.stringify(collection)
+        );
+    } catch (error) {
+        console.warn("Could not save collection.", error);
+    }
 }
 
+let cooldownActive = false;
+let showingAllCards = false;
+
+// OPEN PACK
 function openPack() {
+
     if (cooldownActive) return;
 
     cooldownActive = true;
@@ -274,19 +313,24 @@ function openPack() {
     cooldown.textContent = "NEXT PACK IN: " + timeLeft + "s";
 
     const timer = setInterval(() => {
+
         timeLeft--;
 
         if (timeLeft > 0) {
             cooldown.textContent = "NEXT PACK IN: " + timeLeft + "s";
         } else {
             clearInterval(timer);
+
             cooldownActive = false;
             button.disabled = false;
             button.textContent = "OPEN PACK";
+
             cooldown.textContent = "READY!";
         }
+
     }, 1000);
 
+    // RANDOM CARD
     const totalChance = characters.reduce(
         (sum, character) => sum + character.chance, 0
     );
@@ -303,10 +347,13 @@ function openPack() {
         }
     }
 
-    collection[selected.name] = (collection[selected.name] || 0) + 1;
+    // ADD TO COLLECTION
+    collection[selected.name] =
+        (collection[selected.name] || 0) + 1;
 
     saveCollection();
 
+    // SHOW CARD
     document.getElementById("result").style.display = "block";
 
     document.getElementById("revealedCard").innerHTML = `
@@ -315,6 +362,7 @@ function openPack() {
             <div class="card-image">${selected.symbol}</div>
             <h2>${selected.name}</h2>
             <div class="rarity">${selected.rarity}</div>
+            <div class="pack-name">FROM: ${selected.pack}</div>
         </div>
     `;
 
@@ -326,36 +374,62 @@ function openPack() {
     });
 }
 
+// SWITCH BETWEEN ALL AND OWNED CARDS
+function toggleCards() {
+
+    showingAllCards = !showingAllCards;
+
+    const button = document.getElementById("viewButton");
+
+    button.textContent = showingAllCards
+        ? "SHOW OWNED CARDS"
+        : "ALL CARDS";
+
+    updateCollection();
+}
+
+// UPDATE COLLECTION
 function updateCollection() {
+
     const container = document.getElementById("cards");
     container.innerHTML = "";
 
-    let ownedCharacters = characters.filter(
-        character => collection[character.name] > 0
-    );
+    let displayedCharacters = showingAllCards
+        ? characters
+        : characters.filter(
+            character => collection[character.name] > 0
+        );
 
-    if (ownedCharacters.length === 0) {
-        container.innerHTML = '<div class="empty">NO CARDS YET</div>';
+    if (displayedCharacters.length === 0) {
+        container.innerHTML =
+            '<div class="empty">NO CARDS YET</div>';
         return;
     }
 
-    ownedCharacters.forEach(character => {
+    displayedCharacters.forEach(character => {
+
+        const owned = collection[character.name] || 0;
+
         container.innerHTML += `
             <div class="small-card ${character.style}">
                 <div class="rarity">${character.rarity}</div>
                 <div class="card-image">${character.symbol}</div>
                 <h3>${character.name}</h3>
                 <div style="font-size:12px;color:#aaa">
-                    OWNED: ${collection[character.name]}
+                    OWNED: ${owned}
+                </div>
+                <div class="pack-name">
+                    FROM: ${character.pack}
                 </div>
             </div>
         `;
     });
 }
 
+// LOAD COLLECTION
 updateCollection();
+
 </script>
 
 </body>
 </html>
-
