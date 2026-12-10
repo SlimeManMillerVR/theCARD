@@ -4,224 +4,291 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>theCARD</title>
+<title>THE CATCH</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+    box-sizing: border-box;
+}
 
 body {
     margin: 0;
     background: #151515;
     color: white;
-    font-family: Arial, sans-serif;
-    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
     text-align: center;
 }
 
-header { padding: 35px 15px 20px; }
-
-h1 {
-    font-size: clamp(35px, 7vw, 65px);
-    font-weight: 1000;
-    letter-spacing: 5px;
-    margin: 0;
+header {
+    padding: 30px 15px 10px;
 }
 
-.line {
-    width: 75%;
-    max-width: 500px;
+h1 {
+    font-size: clamp(32px, 6vw, 55px);
+    font-weight: 900;
+    margin: 0;
+    letter-spacing: 2px;
+}
+
+.header-line {
+    width: 80%;
+    max-width: 700px;
     height: 3px;
     background: white;
-    margin: 20px auto;
+    margin: 18px auto;
 }
 
 .subtitle {
     color: #aaa;
-    font-size: 14px;
-    letter-spacing: 3px;
+    letter-spacing: 4px;
+    font-size: 13px;
+}
+
+h2 {
+    margin-top: 40px;
+    font-size: 22px;
+}
+
+.packs {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    padding: 20px;
 }
 
 .pack {
-    width: 170px;
-    height: 235px;
-    margin: 35px auto 20px;
-    background: linear-gradient(145deg, #343434, #111);
+    width: 190px;
+    height: 260px;
     border: 3px solid white;
     border-radius: 12px;
+    background: linear-gradient(145deg, #292929, #080808);
     display: flex;
-    align-items: center;
+    flex-direction: column;
     justify-content: center;
-    font-size: 25px;
-    font-weight: 900;
+    align-items: center;
     cursor: pointer;
-    box-shadow: 0 0 25px #000;
-    transition: 0.3s;
+    transition: transform 0.2s, border-color 0.2s;
+    user-select: none;
 }
 
-.pack:hover { transform: translateY(-5px); }
-
-button {
-    background: white;
-    color: black;
-    border: none;
-    padding: 15px 35px;
-    font-size: 16px;
-    font-weight: 900;
-    cursor: pointer;
-    margin: 15px;
+.pack:hover {
+    transform: translateY(-7px) scale(1.03);
+    border-color: #aaa;
 }
 
-button:disabled {
-    background: #555;
-    color: #aaa;
+.pack.christmas {
+    background: linear-gradient(145deg, #b51e2b, #5c0912);
+    border-color: #ffdddd;
+}
+
+.pack-icon {
+    font-size: 65px;
+    margin-bottom: 20px;
+}
+
+.pack-name {
+    font-size: 21px;
+    font-weight: 900;
+}
+
+.pack-description {
+    font-size: 11px;
+    color: #ccc;
+    margin-top: 10px;
+    letter-spacing: 2px;
+}
+
+.pack.cooldown {
+    opacity: 0.4;
     cursor: not-allowed;
+    transform: none;
 }
 
-#cooldown {
-    color: #aaa;
-    font-size: 14px;
-    min-height: 20px;
+.cooldown-text {
+    color: #ff7777;
+    font-size: 12px;
+    margin-top: 12px;
+    min-height: 15px;
 }
 
 #result {
     display: none;
-    margin: 30px auto;
+    padding: 20px;
+    margin: 20px auto;
 }
 
 .card {
-    width: 230px;
-    height: 350px;
-    margin: auto;
-    border-radius: 13px;
-    padding: 12px;
-    color: white;
-    background: #292929;
-    border: 4px solid #888;
-    box-shadow: 0 0 25px #000;
-    animation: reveal .6s ease;
-}
-
-.card-image {
-    height: 205px;
-    background: #414141;
-    border: 2px solid #777;
+    width: 220px;
+    min-height: 300px;
+    border: 3px solid white;
+    border-radius: 14px;
+    margin: 15px auto;
+    padding: 20px 12px;
     display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
-    font-size: 65px;
-    font-weight: bold;
-    margin-top: 8px;
+    background: #252525;
+    position: relative;
+    overflow: hidden;
 }
 
-.card h2 {
-    margin: 12px 0 5px;
+.card-symbol {
+    font-size: 75px;
+    margin: 25px 0;
+}
+
+.card-name {
     font-size: 22px;
+    font-weight: 900;
 }
 
-.rarity {
-    font-size: 12px;
-    letter-spacing: 2px;
+.card-rarity {
+    font-size: 13px;
     font-weight: bold;
+    letter-spacing: 2px;
+    margin-top: 12px;
 }
 
-.pack-name {
-    font-size: 10px;
-    color: #aaa;
+.card-type {
+    font-size: 11px;
+    margin-top: 8px;
+    padding: 5px 12px;
+    border: 1px solid currentColor;
+    border-radius: 20px;
     letter-spacing: 1px;
-    margin-top: 7px;
 }
 
-.common { border-color: #999; }
+.card-pack {
+    font-size: 10px;
+    color: #bbb;
+    margin-top: 14px;
+}
+
+.common {
+    border-color: #aaa;
+}
 
 .uncommon {
-    border-color: #45d477;
-    box-shadow: 0 0 25px #248c49;
+    border-color: #35d875;
+    background: linear-gradient(145deg, #183d2a, #202020);
 }
 
 .legendary {
     border-color: #ffd700;
-    box-shadow: 0 0 35px #d49b00;
+    background: linear-gradient(145deg, #51400b, #202020);
+}
+
+.epic {
+    border-color: #bd65ff;
+    background: linear-gradient(145deg, #46205f, #171020);
 }
 
 .gold {
-    background: linear-gradient(145deg, #5a4100, #171717);
+    box-shadow: inset 0 0 20px #d6a900;
 }
 
-.gold .card-image {
-    background: linear-gradient(145deg, #d6a900, #725000);
-    border-color: gold;
-    color: white;
+.shiny {
+    box-shadow: inset 0 0 25px #fff, 0 0 15px #fff;
+    border-color: #ffffff !important;
 }
 
-.gold.common { border-color: #e8c34c; }
-.gold.uncommon { border-color: #62d99b; }
-
-.gold.legendary {
-    border-color: #fff000;
-    box-shadow: 0 0 35px #ffd700;
+.shiny .card-type {
+    color: #fff;
+    background: linear-gradient(90deg, #555, #aaa, #555);
 }
 
-.collection-title {
-    margin-top: 70px;
-    font-size: 24px;
-    letter-spacing: 4px;
+.gold.shiny {
+    box-shadow: inset 0 0 25px #e6c500, 0 0 15px #fff;
 }
 
-#cards {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 18px;
+.collection-section {
     padding: 20px;
+    margin-top: 35px;
 }
 
-.small-card {
-    width: 155px;
-    min-height: 235px;
-    border: 2px solid #777;
-    border-radius: 9px;
+.collection-controls {
+    margin: 20px;
+}
+
+.action-button {
+    padding: 12px 22px;
+    color: white;
     background: #292929;
-    padding: 10px;
+    border: 2px solid white;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 5px;
+    margin: 5px;
 }
 
-.small-card .card-image {
-    height: 120px;
-    font-size: 35px;
+.action-button:hover {
+    background: white;
+    color: black;
 }
 
-.small-card h3 {
-    font-size: 14px;
-    margin: 8px 0 4px;
+.collection {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    padding: 20px 10px 60px;
 }
 
-.small-card .pack-name {
+.collection .card {
+    width: 155px;
+    min-height: 225px;
+    margin: 0;
+    padding: 12px 8px;
+}
+
+.collection .card-symbol {
+    font-size: 45px;
+    margin: 12px 0;
+}
+
+.collection .card-name {
+    font-size: 15px;
+}
+
+.collection .card-rarity {
+    font-size: 10px;
+}
+
+.collection .card-type {
     font-size: 9px;
 }
 
-.empty {
-    color: #777;
-    padding: 20px;
+.collection .card-pack {
+    font-size: 9px;
 }
 
-#viewButton {
-    margin-top: 10px;
+.not-owned {
+    opacity: 0.35;
+    filter: grayscale(1);
 }
 
-@keyframes reveal {
-    from {
-        opacity: 0;
-        transform: scale(.5) rotateY(90deg);
+#message {
+    color: #aaa;
+    min-height: 20px;
+    font-size: 13px;
+}
+
+@media(max-width: 450px) {
+    .pack {
+        width: 145px;
+        height: 220px;
     }
-    to {
-        opacity: 1;
-        transform: scale(1) rotateY(0);
-    }
-}
 
-footer {
-    color: #666;
-    padding: 35px;
-    font-size: 12px;
+    .pack-icon {
+        font-size: 48px;
+    }
+
+    .pack-name {
+        font-size: 17px;
+    }
 }
 </style>
 </head>
@@ -230,156 +297,322 @@ footer {
 
 <header>
     <h1>THE CATCH</h1>
-    <div class="line"></div>
+    <div class="header-line"></div>
     <div class="subtitle">CARD COLLECTION</div>
 </header>
 
-<div class="pack" onclick="openPack()">
-    THE<br>CATCH
-</div>
+<h2>CHOOSE A PACK</h2>
 
-<button id="openButton" onclick="openPack()">OPEN PACK</button>
-<div id="cooldown"></div>
+<div class="packs">
+
+    <div class="pack" id="normalPack" onclick="openPack('normal')">
+        <div class="pack-icon">🎴</div>
+        <div class="pack-name">THE CATCH</div>
+        <div class="pack-description">CARD PACK</div>
+        <div class="cooldown-text" id="normalCooldown"></div>
+    </div>
+
+    <div class="pack christmas" id="christmasPack" onclick="openPack('christmas')">
+        <div class="pack-icon">🎄</div>
+        <div class="pack-name">CHRISTMAS</div>
+        <div class="pack-description">CHRISTMAS PACK</div>
+        <div class="cooldown-text" id="christmasCooldown"></div>
+    </div>
+
+</div>
 
 <div id="result">
+    <h2>YOU GOT</h2>
     <div id="revealedCard"></div>
+    <p id="message"></p>
 </div>
 
-<h2 class="collection-title">YOUR COLLECTION</h2>
+<section class="collection-section">
+    <h2>YOUR COLLECTION</h2>
 
-<button id="viewButton" onclick="toggleCards()">
-    ALL CARDS
-</button>
+    <div class="collection-controls">
+        <button class="action-button" id="allCardsButton" onclick="toggleCards()">
+            ALL CARDS
+        </button>
+    </div>
 
-<div id="cards"></div>
-
-<footer>THE CATCH © 2026</footer>
+    <div class="collection" id="collection"></div>
+</section>
 
 <script>
 
-// ALL CARDS
 const characters = [
-    { name:"ROWAN", rarity:"COMMON", chance:32, symbol:"R", style:"common", pack:"THE CATCH PACK" },
-    { name:"DOEMP", rarity:"COMMON", chance:24, symbol:"D", style:"common", pack:"THE CATCH PACK" },
-    { name:"SLIME", rarity:"UNCOMMON", chance:20, symbol:"S", style:"uncommon", pack:"THE CATCH PACK" },
-    { name:"COOLEST", rarity:"LEGENDARY", chance:4, symbol:"C", style:"legendary", pack:"THE CATCH PACK" },
 
-    { name:"ROWAN GOLD", rarity:"GOLD COMMON", chance:10, symbol:"R", style:"common gold", pack:"THE CATCH PACK" },
-    { name:"DOEMP GOLD", rarity:"GOLD COMMON", chance:7, symbol:"D", style:"common gold", pack:"THE CATCH PACK" },
-    { name:"SLIME GOLD", rarity:"GOLD UNCOMMON", chance:2.5, symbol:"S", style:"uncommon gold", pack:"THE CATCH PACK" },
-    { name:"COOLEST GOLD", rarity:"GOLD LEGENDARY", chance:0.5, symbol:"C", style:"legendary gold", pack:"THE CATCH PACK" }
+    {
+        name: "ROWAN",
+        rarity: "COMMON",
+        chance: 32,
+        symbol: "🧑",
+        style: "common",
+        shiny: false,
+        gold: false,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "DOEMP",
+        rarity: "COMMON",
+        chance: 24,
+        symbol: "👤",
+        style: "common",
+        shiny: false,
+        gold: false,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "SLIME",
+        rarity: "UNCOMMON",
+        chance: 20,
+        symbol: "🟢",
+        style: "uncommon",
+        shiny: false,
+        gold: false,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "COOLEST",
+        rarity: "LEGENDARY",
+        chance: 4,
+        symbol: "👑",
+        style: "legendary",
+        shiny: false,
+        gold: false,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "ROWAN GOLD",
+        rarity: "GOLD COMMON",
+        chance: 10,
+        symbol: "🧑",
+        style: "common",
+        shiny: false,
+        gold: true,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "DOEMP GOLD",
+        rarity: "GOLD COMMON",
+        chance: 7,
+        symbol: "👤",
+        style: "common",
+        shiny: false,
+        gold: true,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "SLIME GOLD",
+        rarity: "GOLD UNCOMMON",
+        chance: 2.5,
+        symbol: "🟢",
+        style: "uncommon",
+        shiny: false,
+        gold: true,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "COOLEST GOLD",
+        rarity: "GOLD LEGENDARY",
+        chance: 0.5,
+        symbol: "👑",
+        style: "legendary",
+        shiny: false,
+        gold: true,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "CHRISTMAS CAT",
+        rarity: "EPIC",
+        chance: 75,
+        symbol: "🐱",
+        style: "epic",
+        shiny: false,
+        gold: false,
+        pack: "CHRISTMAS"
+    },
+
+    {
+        name: "CHRISTMAS CAT SHINY",
+        rarity: "EPIC",
+        chance: 25,
+        symbol: "🐱",
+        style: "epic",
+        shiny: true,
+        gold: false,
+        pack: "CHRISTMAS"
+    }
+
 ];
 
-// LOAD SAVED COLLECTION
 let collection = {};
 
 try {
-    collection = JSON.parse(
-        localStorage.getItem("theCatchCollection")
-    ) || {};
-} catch {
+    collection = JSON.parse(localStorage.getItem("theCatchCollection")) || {};
+} catch (error) {
     collection = {};
 }
 
-// SAVE COLLECTION
+let showingAllCards = false;
+
+let cooldowns = {
+    normal: false,
+    christmas: false
+};
+
 function saveCollection() {
     try {
-        localStorage.setItem(
-            "theCatchCollection",
-            JSON.stringify(collection)
-        );
+        localStorage.setItem("theCatchCollection", JSON.stringify(collection));
     } catch (error) {
-        console.warn("Could not save collection.", error);
+        console.log("Could not save collection.");
     }
 }
 
-let cooldownActive = false;
-let showingAllCards = false;
+function getCardClass(character) {
+    let result = character.style;
 
-// OPEN PACK
-function openPack() {
+    if (character.gold) {
+        result += " gold";
+    }
 
-    if (cooldownActive) return;
+    if (character.shiny) {
+        result += " shiny";
+    }
 
-    cooldownActive = true;
+    return result;
+}
 
-    const button = document.getElementById("openButton");
-    const cooldown = document.getElementById("cooldown");
+function createCard(character, ownedCount = 0, showOwned = false) {
 
-    button.disabled = true;
+    const card = document.createElement("div");
+    card.className = "card " + getCardClass(character);
 
-    let timeLeft = 5;
+    if (showOwned && ownedCount === 0) {
+        card.classList.add("not-owned");
+    }
 
-    cooldown.textContent = "NEXT PACK IN: " + timeLeft + "s";
+    const shinyLabel = character.shiny ? "SHINY" : "NORMAL";
 
-    const timer = setInterval(() => {
+    card.innerHTML = `
+        <div class="card-symbol">${character.symbol}</div>
 
-        timeLeft--;
+        <div class="card-name">${character.name}</div>
 
-        if (timeLeft > 0) {
-            cooldown.textContent = "NEXT PACK IN: " + timeLeft + "s";
-        } else {
-            clearInterval(timer);
+        <div class="card-rarity">${character.rarity}</div>
 
-            cooldownActive = false;
-            button.disabled = false;
-            button.textContent = "OPEN PACK";
+        <div class="card-type">${shinyLabel}</div>
 
-            cooldown.textContent = "READY!";
-        }
+        <div class="card-pack">FROM: ${character.pack} PACK</div>
 
-    }, 1000);
+        ${showOwned ? `<div class="card-pack">OWNED: ${ownedCount}</div>` : ""}
+    `;
 
-    // RANDOM CARD
-    const totalChance = characters.reduce(
-        (sum, character) => sum + character.chance, 0
+    return card;
+}
+
+function openPack(packType) {
+
+    if (cooldowns[packType]) {
+        return;
+    }
+
+    let availableCards;
+
+    if (packType === "normal") {
+        availableCards = characters.filter(card => card.pack === "THE CATCH");
+    } else {
+        availableCards = characters.filter(card => card.pack === "CHRISTMAS");
+    }
+
+    const totalChance = availableCards.reduce(
+        (total, card) => total + card.chance,
+        0
     );
 
     let random = Math.random() * totalChance;
-    let selected = characters[0];
+    let selectedCard = availableCards[0];
 
-    for (const character of characters) {
-        random -= character.chance;
+    for (const card of availableCards) {
+        random -= card.chance;
 
-        if (random < 0) {
-            selected = character;
+        if (random <= 0) {
+            selectedCard = card;
             break;
         }
     }
 
-    // ADD TO COLLECTION
-    collection[selected.name] =
-        (collection[selected.name] || 0) + 1;
+    const cardId = selectedCard.name;
+
+    collection[cardId] = (collection[cardId] || 0) + 1;
 
     saveCollection();
 
-    // SHOW CARD
     document.getElementById("result").style.display = "block";
 
-    document.getElementById("revealedCard").innerHTML = `
-        <div class="card ${selected.style}">
-            <div class="rarity">${selected.rarity}</div>
-            <div class="card-image">${selected.symbol}</div>
-            <h2>${selected.name}</h2>
-            <div class="rarity">${selected.rarity}</div>
-            <div class="pack-name">FROM: ${selected.pack}</div>
-        </div>
-    `;
+    const revealed = document.getElementById("revealedCard");
+    revealed.innerHTML = "";
+
+    revealed.appendChild(createCard(selectedCard));
+
+    document.getElementById("message").textContent =
+        "CARD ADDED TO YOUR COLLECTION!";
 
     updateCollection();
 
-    document.getElementById("result").scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-    });
+    startCooldown(packType);
 }
 
-// SWITCH BETWEEN ALL AND OWNED CARDS
+function startCooldown(packType) {
+
+    cooldowns[packType] = true;
+
+    const packElement = document.getElementById(
+        packType === "normal" ? "normalPack" : "christmasPack"
+    );
+
+    const cooldownElement = document.getElementById(
+        packType === "normal" ? "normalCooldown" : "christmasCooldown"
+    );
+
+    packElement.classList.add("cooldown");
+
+    let remaining = 5;
+
+    cooldownElement.textContent = "COOLDOWN: " + remaining + "s";
+
+    const timer = setInterval(() => {
+
+        remaining--;
+
+        if (remaining > 0) {
+            cooldownElement.textContent = "COOLDOWN: " + remaining + "s";
+        } else {
+            clearInterval(timer);
+
+            cooldowns[packType] = false;
+
+            packElement.classList.remove("cooldown");
+            cooldownElement.textContent = "";
+        }
+
+    }, 1000);
+}
+
 function toggleCards() {
 
     showingAllCards = !showingAllCards;
 
-    const button = document.getElementById("viewButton");
+    const button = document.getElementById("allCardsButton");
 
     button.textContent = showingAllCards
         ? "SHOW OWNED CARDS"
@@ -388,45 +621,38 @@ function toggleCards() {
     updateCollection();
 }
 
-// UPDATE COLLECTION
 function updateCollection() {
 
-    const container = document.getElementById("cards");
+    const container = document.getElementById("collection");
+
     container.innerHTML = "";
 
-    let displayedCharacters = showingAllCards
-        ? characters
-        : characters.filter(
-            character => collection[character.name] > 0
-        );
+    let cardsToShow;
 
-    if (displayedCharacters.length === 0) {
-        container.innerHTML =
-            '<div class="empty">NO CARDS YET</div>';
+    if (showingAllCards) {
+        cardsToShow = characters;
+    } else {
+        cardsToShow = characters.filter(
+            character => (collection[character.name] || 0) > 0
+        );
+    }
+
+    if (cardsToShow.length === 0) {
+        container.innerHTML = "<p>NO CARDS YET. OPEN A PACK!</p>";
         return;
     }
 
-    displayedCharacters.forEach(character => {
+    cardsToShow.forEach(character => {
 
         const owned = collection[character.name] || 0;
 
-        container.innerHTML += `
-            <div class="small-card ${character.style}">
-                <div class="rarity">${character.rarity}</div>
-                <div class="card-image">${character.symbol}</div>
-                <h3>${character.name}</h3>
-                <div style="font-size:12px;color:#aaa">
-                    OWNED: ${owned}
-                </div>
-                <div class="pack-name">
-                    FROM: ${character.pack}
-                </div>
-            </div>
-        `;
+        container.appendChild(
+            createCard(character, owned, showingAllCards)
+        );
+
     });
 }
 
-// LOAD COLLECTION
 updateCollection();
 
 </script>
