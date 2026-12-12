@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1650,6 +1649,57 @@ function tryFuse() {
         return;
     }
 
+    const limitedCards = [
+        "CHRISTMAS CAT",
+        "CHRISTMAS CAT SHINY"
+    ];
+
+    const alreadyFusedCards = [
+        "SCAMMER ROWAN",
+        "SCAMMER ROWAN GOLD",
+        "DUM DUM",
+        "DUM DUM GOLD",
+        "BUNDLE SLIME",
+        "BUNDLE SLIME GOLD",
+        "ULTRA COOLEST",
+        "ULTRA COOLEST GOLD"
+    ];
+
+    if (limitedCards.includes(cardName)) {
+        fuseStatus.textContent = "CAN'T FUSE LIMITED CARDS";
+        return;
+    }
+
+    if (alreadyFusedCards.includes(cardName)) {
+        fuseStatus.textContent = "CAN'T FUSE ALREADY FUSED CARDS";
+        return;
+    }
+
+    const fusionRecipes = {
+        "ROWAN": "SCAMMER ROWAN",
+        "ROWAN GOLD": "SCAMMER ROWAN GOLD",
+        "DOEMP": "DUM DUM",
+        "DOEMP GOLD": "DUM DUM GOLD",
+        "SLIME": "BUNDLE SLIME",
+        "SLIME GOLD": "BUNDLE SLIME GOLD",
+        "COOLEST": "ULTRA COOLEST",
+        "COOLEST GOLD": "ULTRA COOLEST GOLD"
+    };
+
+    const resultCardName = fusionRecipes[cardName];
+
+    if (!resultCardName) {
+        fuseStatus.textContent = "CAN'T FUSE THIS CARD";
+        return;
+    }
+
+    const resultCard = characters.find(card => card.name === resultCardName);
+
+    if (!resultCard) {
+        fuseStatus.textContent = "FUSION ERROR: RESULT CARD NOT FOUND";
+        return;
+    }
+
     fuseInProgress = true;
 
     const panel = document.getElementById("fusePanel");
@@ -1674,9 +1724,20 @@ function tryFuse() {
             delete collection[cardName];
         }
 
+        collection[resultCardName] = (collection[resultCardName] || 0) + 1;
+
         fuseSlots = [null, null, null, null, null];
         renderFuseSlots();
         updateCollection();
+
+        const result = document.getElementById("result");
+        const revealed = document.getElementById("revealedCard");
+        revealed.innerHTML = "";
+        revealed.appendChild(createCard(resultCard));
+        result.style.display = "block";
+
+        document.getElementById("message").textContent =
+            "FUSION SUCCESSFUL! " + resultCardName + " ADDED TO YOUR COLLECTION!";
 
         fuseStatus.textContent = "FUSE SUCCESSFUL!";
         fuseButton.textContent = "FUSE";
