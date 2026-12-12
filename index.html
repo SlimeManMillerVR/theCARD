@@ -329,6 +329,8 @@ h2 {
     border-radius: 6px;
     font-size: 23px;
     line-height: 36px;
+    cursor: pointer;
+    border: none;
 }
 
 .fuse-panel h2 {
@@ -402,6 +404,8 @@ h2 {
     color: white;
     border-radius: 4px;
     font-size: 14px;
+    cursor: pointer;
+    border: none;
 }
 
 .fuse-action {
@@ -474,6 +478,88 @@ h2 {
     font-size: 8px;
 }
 
+/* MORE MENU */
+
+.more-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(0,0,0,.82);
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.more-panel {
+    position: relative;
+    width: min(430px, 95%);
+    background: #555;
+    border: 3px solid #888;
+    border-radius: 10px;
+    padding: 35px 20px 25px;
+}
+
+.more-panel h2 {
+    margin: 5px 0 22px;
+}
+
+.more-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #1769ff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 23px;
+    width: 35px;
+    height: 35px;
+    padding: 0;
+    cursor: pointer;
+}
+
+.more-option {
+    display: block;
+    width: 100%;
+    padding: 17px;
+    margin: 15px 0;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.more-fuse {
+    background: #1769ff;
+}
+
+.more-fuse:hover {
+    background: #3982ff;
+}
+
+.more-beta {
+    background: #159447;
+}
+
+.more-beta:hover {
+    background: #20b85b;
+}
+
+.beta-panel {
+    background: #176b35;
+    border: 3px solid #32bd65;
+}
+
+.beta-text {
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.8;
+    margin: 25px 0;
+}
+
 @media(max-width: 520px) {
     .fuse-slots {
         gap: 5px;
@@ -542,8 +628,45 @@ h2 {
 
 </div>
 
-<button class="fuse-open-button" onclick="openFuseMachine()">FUSE MACHINE</button>
+<button class="action-button" onclick="openMore()">MORE</button>
 
+<!-- MORE MENU -->
+<div class="more-overlay" id="moreOverlay" onclick="closeMoreOnBackdrop(event)">
+    <div class="more-panel">
+        <button class="more-close" onclick="closeMore()" aria-label="Close">×</button>
+
+        <h2>MORE</h2>
+
+        <button class="more-option more-fuse" onclick="openFuseFromMore()">
+            FUSE MACHINE
+        </button>
+
+        <button class="more-option more-beta" onclick="openBeta()">
+            BETA TEST
+        </button>
+    </div>
+</div>
+
+<!-- BETA TEST MENU -->
+<div class="more-overlay" id="betaOverlay" onclick="closeBetaOnBackdrop(event)">
+    <div class="more-panel beta-panel">
+        <button class="more-close" onclick="closeBeta()" aria-label="Close">×</button>
+
+        <h2>BETA TEST</h2>
+
+        <div class="beta-text">
+            CURRENT TEST: FUSE MACHINE TEST
+            <br><br>
+            WARNING: THE THING YOU SEE AT THE TEST MIGHT CHANGE
+        </div>
+
+        <button class="more-option more-beta" onclick="window.location.href='testCARD.html'">
+            BETA TEST
+        </button>
+    </div>
+</div>
+
+<!-- FUSE MACHINE -->
 <div class="fuse-overlay" id="fuseOverlay" onclick="closeFuseOnBackdrop(event)">
     <div class="fuse-panel">
         <button class="fuse-close" onclick="closeFuseMachine()" aria-label="Close">×</button>
@@ -558,6 +681,7 @@ h2 {
     </div>
 </div>
 
+<!-- SELECT CARD -->
 <div class="fuse-overlay" id="selectOverlay" onclick="closeSelectOnBackdrop(event)">
     <div class="fuse-panel select-panel">
         <button class="fuse-close" onclick="closeCardSelector()" aria-label="Close">×</button>
@@ -589,6 +713,43 @@ h2 {
 </div>
 
 <script>
+
+/* MORE MENU FUNCTIONS */
+
+function openMore() {
+    document.getElementById("moreOverlay").style.display = "flex";
+}
+
+function closeMore() {
+    document.getElementById("moreOverlay").style.display = "none";
+}
+
+function closeMoreOnBackdrop(event) {
+    if (event.target.id === "moreOverlay") {
+        closeMore();
+    }
+}
+
+function openBeta() {
+    closeMore();
+    document.getElementById("betaOverlay").style.display = "flex";
+}
+
+function closeBeta() {
+    document.getElementById("betaOverlay").style.display = "none";
+}
+
+function closeBetaOnBackdrop(event) {
+    if (event.target.id === "betaOverlay") {
+        closeBeta();
+    }
+}
+
+function openFuseFromMore() {
+    closeMore();
+    openFuseMachine();
+}
+
 
 /* CARD DATA */
 
