@@ -275,6 +275,47 @@ h2 {
     font-size: 13px;
 }
 
+/* GIVE CARD TEST BUTTONS */
+.give-card-section {
+    padding: 20px 16px 10px;
+    margin: 12px auto 25px;
+    max-width: 1050px;
+}
+
+.give-card-description {
+    color: #aaa;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.give-card-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 9px;
+    padding: 10px;
+}
+
+.give-card-button {
+    padding: 11px 14px;
+    color: white;
+    background: #292929;
+    border: 2px solid #888;
+    border-radius: 5px;
+    font-weight: 900;
+    cursor: pointer;
+}
+
+.give-card-button:hover {
+    color: black;
+    background: white;
+    border-color: white;
+}
+
+.give-card-button:active {
+    transform: scale(.96);
+}
+
 /* FUSE MACHINE */
 
 .fuse-open-button {
@@ -420,11 +461,6 @@ h2 {
     color: white;
 }
 
-.fuse-action:disabled {
-    opacity: .65;
-    cursor: not-allowed;
-}
-
 .fuse-status {
     min-height: 20px;
     color: #aeb8c8;
@@ -484,7 +520,6 @@ h2 {
 }
 
 /* FUSION ANIMATION */
-
 .fuse-panel {
     isolation: isolate;
 }
@@ -823,6 +858,12 @@ h2 {
     <button class="action-button more-main-button" onclick="openMore()">MORE</button>
 </div>
 
+<section class="give-card-section">
+    <h2>GIVE CARD</h2>
+    <p class="give-card-description">TEST BUTTONS — EACH CLICK ADDS 1 CARD.</p>
+    <div class="give-card-buttons" id="giveCardButtons"></div>
+</section>
+
 <!-- MORE MENU -->
 <div class="more-overlay" id="moreOverlay" onclick="closeMoreOnBackdrop(event)">
     <div class="more-panel">
@@ -1015,6 +1056,102 @@ const characters = [
     },
 
     {
+        name: "SCAMMER ROWAN",
+        symbol: "R",
+        rarity: "EPIC",
+        style: "epic",
+        chance: 0,
+        shiny: false,
+        gold: false,
+        pack: "FUSE MACHINE",
+        origin: "FUSE MACHINE"
+    },
+
+    {
+        name: "SCAMMER ROWAN GOLD",
+        symbol: "R",
+        rarity: "EPIC",
+        style: "epic",
+        chance: 0,
+        shiny: false,
+        gold: true,
+        pack: "FUSE MACHINE",
+        origin: "GOLD MUTATION + FUSE MACHINE"
+    },
+
+    {
+        name: "DUM DUM",
+        symbol: "D",
+        rarity: "EPIC",
+        style: "epic",
+        chance: 0,
+        shiny: false,
+        gold: false,
+        pack: "FUSE MACHINE",
+        origin: "FUSE MACHINE"
+    },
+
+    {
+        name: "DUM DUM GOLD",
+        symbol: "D",
+        rarity: "EPIC",
+        style: "epic",
+        chance: 0,
+        shiny: false,
+        gold: true,
+        pack: "FUSE MACHINE",
+        origin: "GOLD MUTATION + FUSE MACHINE"
+    },
+
+    {
+        name: "BUNDLE SLIME",
+        symbol: "S",
+        rarity: "EPIC",
+        style: "epic",
+        chance: 0,
+        shiny: false,
+        gold: false,
+        pack: "FUSE MACHINE",
+        origin: "FUSE MACHINE"
+    },
+
+    {
+        name: "BUNDLE SLIME GOLD",
+        symbol: "S",
+        rarity: "EPIC",
+        style: "epic",
+        chance: 0,
+        shiny: false,
+        gold: true,
+        pack: "FUSE MACHINE",
+        origin: "GOLD MUTATION + FUSE MACHINE"
+    },
+
+    {
+        name: "ULTRA COOLEST",
+        symbol: "C",
+        rarity: "EPIC",
+        style: "epic",
+        chance: 0,
+        shiny: false,
+        gold: false,
+        pack: "FUSE MACHINE",
+        origin: "FUSE MACHINE"
+    },
+
+    {
+        name: "ULTRA COOLEST GOLD",
+        symbol: "C",
+        rarity: "EPIC",
+        style: "epic",
+        chance: 0,
+        shiny: false,
+        gold: true,
+        pack: "FUSE MACHINE",
+        origin: "GOLD MUTATION + FUSE MACHINE"
+    },
+
+    {
         name: "CHRISTMAS CAT",
         symbol: "CC",
         rarity: "EPIC",
@@ -1039,11 +1176,10 @@ const characters = [
 ];
 
 
-/* COLLECTION STORAGE - TEST MODE */
+/* COLLECTION STORAGE */
 
 // TEST PAGE ONLY: collection is temporary and resets when this page reloads.
 // It does not read from or write to index.html's saved collection.
-
 let collection = {};
 
 let showingAllCards = false;
@@ -1100,7 +1236,7 @@ function createCard(character, ownedCount = 0, showOwned = false) {
 
         <div class="card-type">${cardType}</div>
 
-        <div class="card-pack">FROM: ${character.pack} PACK</div>
+        <div class="card-pack">${character.origin ? `FROM: ${character.origin}` : `FROM: ${character.pack} PACK`}</div>
 
         ${showOwned ? `<div class="card-pack">OWNED: ${ownedCount}</div>` : ""}
     `;
@@ -1203,6 +1339,39 @@ function startCooldown(packType) {
 }
 
 
+/* GIVE CARD TEST BUTTONS */
+
+function renderGiveCardButtons() {
+    const container = document.getElementById("giveCardButtons");
+    container.innerHTML = "";
+
+    characters.forEach(character => {
+        const button = document.createElement("button");
+        button.className = "give-card-button";
+        button.textContent = "GIVE CARD " + character.name;
+        button.onclick = () => giveCard(character.name);
+        container.appendChild(button);
+    });
+}
+
+function giveCard(cardName) {
+    const character = characters.find(card => card.name === cardName);
+    if (!character) return;
+
+    collection[cardName] = (collection[cardName] || 0) + 1;
+    saveCollection();
+
+    document.getElementById("result").style.display = "block";
+    const revealed = document.getElementById("revealedCard");
+    revealed.innerHTML = "";
+    revealed.appendChild(createCard(character));
+    document.getElementById("message").textContent =
+        cardName + " ADDED TO YOUR COLLECTION!";
+
+    updateCollection();
+}
+
+
 /* COLLECTION FILTER */
 
 function toggleCards() {
@@ -1223,7 +1392,6 @@ function toggleCards() {
 
 let fuseSlots = [null, null, null, null, null];
 let activeFuseSlot = 0;
-let fuseInProgress = false;
 
 function openFuseMachine() {
     document.getElementById("fuseOverlay").style.display = "flex";
@@ -1297,8 +1465,6 @@ function renderFuseSlots() {
 /* SELECT CARD MENU */
 
 function openCardSelector(slotIndex) {
-
-    if (fuseInProgress) return;
 
     activeFuseSlot = slotIndex;
 
@@ -1374,8 +1540,6 @@ function openCardSelector(slotIndex) {
 
 function chooseFuseCard(cardName) {
 
-    if (fuseInProgress) return;
-
     const currentCard = characters.find(card => card.name === cardName);
 
     if (!currentCard) return;
@@ -1428,10 +1592,11 @@ function closeSelectOnBackdrop(event) {
 }
 
 
-/* FUSE PARTICLES */
+/* FUSE BUTTON */
+
+let fuseInProgress = false;
 
 function createFuseParticles() {
-
     const layer = document.getElementById("fuseParticleLayer");
     layer.innerHTML = "";
 
@@ -1440,39 +1605,22 @@ function createFuseParticles() {
     const height = panel.clientHeight;
 
     for (let i = 0; i < 42; i++) {
-
         const particle = document.createElement("span");
-
         particle.className = "fuse-particle";
-
         particle.style.left = (width * 0.5) + "px";
         particle.style.top = (height * 0.52) + "px";
 
         const angle = (Math.PI * 2 * i) / 42;
         const distance = 55 + Math.random() * Math.min(width, height) * 0.42;
-
-        particle.style.setProperty(
-            "--dx",
-            (Math.cos(angle) * distance) + "px"
-        );
-
-        particle.style.setProperty(
-            "--dy",
-            (Math.sin(angle) * distance) + "px"
-        );
-
-        particle.style.animationDelay =
-            (Math.random() * 0.22) + "s";
+        particle.style.setProperty("--dx", (Math.cos(angle) * distance) + "px");
+        particle.style.setProperty("--dy", (Math.sin(angle) * distance) + "px");
+        particle.style.animationDelay = (Math.random() * 0.22) + "s";
 
         layer.appendChild(particle);
     }
 }
 
-
-/* FUSE BUTTON */
-
 function tryFuse() {
-
     if (fuseInProgress) return;
 
     const selectedCards = fuseSlots.filter(name => name !== null);
@@ -1499,51 +1647,39 @@ function tryFuse() {
 
     const panel = document.getElementById("fusePanel");
     const fuseButton = panel.querySelector(".fuse-action");
-
     fuseButton.disabled = true;
     fuseButton.textContent = "FUSING...";
-
     fuseStatus.textContent = "FUSING...";
 
     panel.classList.remove("fuse-finished");
     panel.classList.add("fusing");
 
-    // Show white particles after the white flash has started.
     setTimeout(() => {
         createFuseParticles();
     }, 1150);
 
-    // Finish the fusion animation.
     setTimeout(() => {
-
         panel.classList.remove("fusing");
         panel.classList.add("fuse-finished");
 
-        // Remove the five cards used in the fusion.
         collection[cardName] -= 5;
-
         if (collection[cardName] <= 0) {
             delete collection[cardName];
         }
 
-        // Clear all five machine slots.
         fuseSlots = [null, null, null, null, null];
-
         renderFuseSlots();
         updateCollection();
 
         fuseStatus.textContent = "FUSE SUCCESSFUL!";
-
         fuseButton.textContent = "FUSE";
         fuseButton.disabled = false;
-
         fuseInProgress = false;
 
         setTimeout(() => {
             panel.classList.remove("fuse-finished");
             document.getElementById("fuseParticleLayer").innerHTML = "";
         }, 450);
-
     }, 2700);
 }
 
@@ -1591,6 +1727,7 @@ function updateCollection() {
 
 /* INITIAL LOAD */
 
+renderGiveCardButtons();
 updateCollection();
 
 </script>
