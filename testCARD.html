@@ -1,1 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>testCARD</title>
 
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #151515;
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    text-align: center;
+}
+
+header {
+    padding: 30px 15px 10px;
+}
+
+h1 {
+    font-size: clamp(32px, 6vw, 55px);
+    font-weight: 900;
+    margin: 0;
+    letter-spacing: 2px;
+}
+
+.header-line {
+    width: 80%;
+    max-width: 700px;
+    height: 3px;
+    background: white;
+    margin: 18px auto;
+}
+
+.subtitle {
+    color: #aaa;
+    letter-spacing: 4px;
+    font-size: 13px;
+}
+
+h2 {
+    margin-top: 40px;
+    font-size: 22px;
+}
+
+.packs {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 25px;
+    padding: 20px;
+}
+
+.pack {
+    width: 190px;
+    height: 260px;
+    border: 3px solid white;
+    border-radius: 12px;
+    background: linear-gradient(145deg, #292929, #080808);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
+    user-select: none;
+}
+
+.pack:hover {
+    transform: translateY(-7px) scale(1.03);
+    border-color: #aaa;
+}
+
+.pack.christmas {
+    background: linear-gradient(145deg, #b51e2b, #5c0912);
+    border-color: #ffdddd;
+}
+
+.pack-icon {
+    font-size: 65px;
+    margin-bottom: 20px;
+}
+
+.pack-name {
+    font-size: 21px;
+    font-weight: 900;
+}
+
+.pack-description {
+    font-size: 11px;
+    color: #ccc;
+    margin-top: 10px;
+    letter-spacing: 2px;
+}
+
+.pack.cooldown {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.cooldown-text {
+    color: #ff7777;
+    font-size: 12px;
+    margin-top: 12px;
+    min-height: 15px;
+}
+
+#result {
+    display: none;
+    padding: 20px;
+    margin: 20px auto;
+}
+
+.card {
+    width: 220px;
+    min-height: 300px;
+    border: 3px solid white;
+    border-radius: 14px;
+    margin: 15px auto;
+    padding: 20px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    background: #252525;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-symbol {
+    font-size: 75px;
+    margin: 25px 0;
+}
+
+.card-name {
+    font-size: 22px;
+    font-weight: 900;
+}
+
+.card-rarity {
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-top: 12px;
+}
+
+.card-type {
+    font-size: 11px;
+    margin-top: 8px;
+    padding: 5px 12px;
+    border: 1px solid currentColor;
+    border-radius: 20px;
+    letter-spacing: 1px;
+}
+
+.card-pack {
+    font-size: 10px;
+    color: #bbb;
+    margin-top: 14px;
+}
+
+.common {
+    border-color: #aaa;
+}
+
+.uncommon {
+    border-color: #35d875;
+    background: linear-gradient(145deg, #183d2a, #202020);
+}
+
+.legendary {
+    border-color: #ffd700;
+    background: linear-gradient(145deg, #51400b, #202020);
+}
+
+.epic {
+    border-color: #bd65ff;
+    background: linear-gradient(145deg, #46205f, #171020);
+}
+
+.gold {
+    box-shadow: inset 0 0 20px #d6a900;
+}
+
+.shiny {
+    box-shadow: inset 0 0 25px #fff, 0 0 15px #fff;
+    border-color: #ffffff !important;
+}
+
+.shiny .card-type {
+    color: #fff;
+    background: linear-gradient(90deg, #555, #aaa, #555);
+}
+
+.gold.shiny {
+    box-shadow: inset 0 0 25px #e6c500, 0 0 15px #fff;
+}
+
+.collection-section {
+    padding: 20px;
+    margin-top: 35px;
+}
+
+.collection-controls {
+    margin: 20px;
+}
+
+.action-button {
+    padding: 12px 22px;
+    color: white;
+    background: #292929;
+    border: 2px solid white;
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 5px;
+    margin: 5px;
+}
+
+.action-button:hover {
+    background: white;
+    color: black;
+}
+
+.collection {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    padding: 20px 10px 60px;
+}
+
+.collection .card {
+    width: 155px;
+    min-height: 225px;
+    margin: 0;
+    padding: 12px 8px;
+}
+
+.collection .card-symbol {
+    font-size: 45px;
+    margin: 12px 0;
+}
+
+.collection .card-name {
+    font-size: 15px;
+}
+
+.collection .card-rarity {
+    font-size: 10px;
+}
+
+.collection .card-type {
+    font-size: 9px;
+}
+
+.collection .card-pack {
+    font-size: 9px;
+}
+
+.not-owned {
+    opacity: 0.35;
+    filter: grayscale(1);
+}
+
+#message {
+    color: #aaa;
+    min-height: 20px;
+    font-size: 13px;
+}
+
+/* FUSE MACHINE */
+
+.fuse-open-button {
+    margin: 25px auto 10px;
+    padding: 14px 30px;
+    background: #202b40;
+    color: white;
+    border: 2px solid #438cff;
+    border-radius: 6px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    cursor: pointer;
+}
+
+.fuse-open-button:hover {
+    background: #2c4265;
+}
+
+.fuse-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(0,0,0,.82);
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+}
+
+.fuse-panel {
+    position: relative;
+    width: min(760px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #20242c;
+    border: 3px solid #397dff;
+    border-radius: 12px;
+    padding: 28px 18px 22px;
+    box-shadow: 0 0 35px rgba(40,110,255,.25);
+}
+
+.fuse-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    color: #fff;
+    background: #1769ff;
+    border-radius: 6px;
+    font-size: 23px;
+    line-height: 36px;
+    cursor: pointer;
+    border: none;
+}
+
+.fuse-panel h2 {
+    margin: 5px 0 8px;
+    letter-spacing: 2px;
+}
+
+.fuse-description {
+    color: #aeb8c8;
+    font-size: 12px;
+    margin: 0 0 22px;
+}
+
+.fuse-slots {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px auto;
+    max-width: 650px;
+}
+
+.fuse-slot {
+    min-width: 0;
+    min-height: 135px;
+    border: 2px dashed #6683b5;
+    border-radius: 8px;
+    background: #171b22;
+    color: #dce7ff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 4px;
+    cursor: pointer;
+    position: relative;
+}
+
+.fuse-slot:hover {
+    border-color: #438cff;
+    background: #202b3d;
+}
+
+.fuse-slot .plus {
+    font-size: 38px;
+    font-weight: 300;
+    color: #80aaff;
+}
+
+.fuse-slot .slot-name {
+    font-size: 11px;
+    font-weight: 900;
+    overflow-wrap: anywhere;
+    margin-top: 8px;
+}
+
+.fuse-slot .slot-type {
+    color: #9db7e7;
+    font-size: 9px;
+    margin-top: 5px;
+}
+
+.slot-remove {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 21px;
+    height: 21px;
+    padding: 0;
+    margin: 0;
+    background: #a52a36;
+    color: white;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    border: none;
+}
+
+.fuse-action {
+    background: #1769ff;
+    color: white;
+    border-radius: 5px;
+    min-width: 150px;
+}
+
+.fuse-action:hover {
+    background: #3982ff;
+    color: white;
+}
+
+.fuse-status {
+    min-height: 20px;
+    color: #aeb8c8;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.select-panel {
+    width: min(680px, 100%);
+}
+
+.select-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 0;
+}
+
+.select-card {
+    width: 135px;
+    min-height: 180px;
+    margin: 0;
+    cursor: pointer;
+    transition: transform .15s;
+}
+
+.select-card:hover:not(:disabled) {
+    transform: translateY(-4px);
+}
+
+.select-card:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.select-card .card-symbol {
+    font-size: 38px;
+    margin: 10px 0;
+}
+
+.select-card .card-name {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.select-card .card-rarity {
+    font-size: 9px;
+}
+
+.select-card .card-type {
+    font-size: 9px;
+}
+
+.select-card .card-pack {
+    font-size: 8px;
+}
+
+/* MORE MENU */
+
+.more-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(0,0,0,.82);
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.main-menu-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 25px auto 10px;
+    padding: 0 12px;
+}
+
+.main-menu-buttons .fuse-open-button {
+    margin: 5px;
+}
+
+.more-main-button {
+    min-height: 48px;
+    min-width: 150px;
+    background: #292f3a;
+    border: 2px solid #8995a8;
+    letter-spacing: 1px;
+}
+
+.more-main-button:hover {
+    background: #414b5b;
+    color: white;
+}
+
+.more-panel {
+    position: relative;
+    width: min(460px, 95%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(145deg, #252c38, #171c25);
+    border: 3px solid #397dff;
+    border-radius: 14px;
+    padding: 34px 24px 26px;
+    box-shadow: 0 0 35px rgba(40,110,255,.25);
+    animation: menuAppear .18s ease-out;
+}
+
+.more-panel h2 {
+    margin: 5px 0 22px;
+    letter-spacing: 3px;
+    font-size: 25px;
+}
+
+.more-close {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    background: #d8323e;
+    color: white;
+    border: 2px solid #ff7a83;
+    border-radius: 6px;
+    font-size: 23px;
+    font-weight: bold;
+    width: 36px;
+    height: 36px;
+    line-height: 30px;
+    padding: 0;
+    cursor: pointer;
+    transition: background .15s, transform .15s;
+}
+
+.more-close:hover {
+    background: #ff4654;
+    transform: scale(1.06);
+}
+
+.more-option {
+    display: block;
+    width: 100%;
+    padding: 17px;
+    margin: 14px 0;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    color: white;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: transform .15s, filter .15s, box-shadow .15s;
+}
+
+.more-option:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.15);
+}
+
+.more-fuse {
+    background: linear-gradient(135deg, #2878ff, #1249b5);
+    border-color: #75aaff;
+    box-shadow: 0 4px 15px rgba(23,105,255,.22);
+}
+
+.more-fuse:hover {
+    box-shadow: 0 5px 20px rgba(23,105,255,.4);
+}
+
+.more-beta {
+    background: linear-gradient(135deg, #20a957, #126c37);
+    border-color: #63df91;
+    box-shadow: 0 4px 15px rgba(32,184,91,.18);
+}
+
+.more-beta:hover {
+    box-shadow: 0 5px 20px rgba(32,184,91,.35);
+}
+
+.beta-panel {
+    background: linear-gradient(145deg, #1d3829, #101e17);
+    border: 3px solid #32bd65;
+    box-shadow: 0 0 35px rgba(40,220,110,.2);
+}
+
+.beta-panel h2 {
+    color: #d9ffe5;
+}
+
+.beta-text {
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 1.8;
+    margin: 25px 0;
+    padding: 20px 15px;
+    color: #e0ffe9;
+    background: rgba(0,0,0,.25);
+    border: 1px solid rgba(90,220,130,.45);
+    border-radius: 8px;
+}
+
+@keyframes menuAppear {
+    from { opacity: 0; transform: translateY(8px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media(max-width: 450px) {
+    .main-menu-buttons {
+        gap: 5px;
+    }
+
+    .main-menu-buttons .fuse-open-button,
+    .main-menu-buttons .more-main-button {
+        min-width: 135px;
+        padding: 13px 16px;
+        font-size: 12px;
+    }
+
+    .more-panel {
+        padding: 32px 17px 22px;
+    }
+}
+
+@media(max-width: 520px) {
+    .fuse-slots {
+        gap: 5px;
+    }
+
+    .fuse-slot {
+        min-height: 110px;
+        padding: 5px 2px;
+    }
+
+    .fuse-slot .plus {
+        font-size: 30px;
+    }
+
+    .fuse-slot .slot-name {
+        font-size: 9px;
+    }
+
+    .fuse-slot .slot-type {
+        font-size: 8px;
+    }
+}
+
+@media(max-width: 450px) {
+    .pack {
+        width: 145px;
+        height: 220px;
+    }
+
+    .pack-icon {
+        font-size: 48px;
+    }
+
+    .pack-name {
+        font-size: 17px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>THE CATCH</h1>
+    <div class="header-line"></div>
+    <div class="subtitle">CARD COLLECTION</div>
+</header>
+
+<h2>CHOOSE A PACK</h2>
+
+<div class="packs">
+
+    <div class="pack" id="normalPack" onclick="openPack('normal')">
+        <div class="pack-icon">🎴</div>
+        <div class="pack-name">THE CATCH</div>
+        <div class="pack-description">CARD PACK</div>
+        <div class="cooldown-text" id="normalCooldown"></div>
+    </div>
+
+    <div class="pack christmas" id="christmasPack" onclick="openPack('christmas')">
+        <div class="pack-icon">🎄</div>
+        <div class="pack-name">CHRISTMAS</div>
+        <div class="pack-description">CHRISTMAS PACK</div>
+        <div class="cooldown-text" id="christmasCooldown"></div>
+    </div>
+
+</div>
+
+<div class="main-menu-buttons">
+    <button class="fuse-open-button" onclick="openFuseMachine()">FUSE MACHINE</button>
+    <button class="action-button more-main-button" onclick="openMore()">MORE</button>
+</div>
+
+<!-- MORE MENU -->
+<div class="more-overlay" id="moreOverlay" onclick="closeMoreOnBackdrop(event)">
+    <div class="more-panel">
+        <button class="more-close" onclick="closeMore()" aria-label="Close">×</button>
+
+        <h2>MORE</h2>
+
+        <button class="more-option more-fuse" onclick="window.location.href='index.html'">
+            BACK TO MAIN
+        </button>
+    </div>
+</div>
+
+<!-- FUSE MACHINE -->
+<div class="fuse-overlay" id="fuseOverlay" onclick="closeFuseOnBackdrop(event)">
+    <div class="fuse-panel">
+        <button class="fuse-close" onclick="closeFuseMachine()" aria-label="Close">×</button>
+
+        <h2>FUSE MACHINE</h2>
+        <p class="fuse-description">PLACE 5 COPIES OF THE SAME CARD INTO THE MACHINE.</p>
+
+        <div class="fuse-slots" id="fuseSlots"></div>
+
+        <button class="action-button fuse-action" onclick="tryFuse()">FUSE</button>
+        <div class="fuse-status" id="fuseStatus"></div>
+    </div>
+</div>
+
+<!-- SELECT CARD -->
+<div class="fuse-overlay" id="selectOverlay" onclick="closeSelectOnBackdrop(event)">
+    <div class="fuse-panel select-panel">
+        <button class="fuse-close" onclick="closeCardSelector()" aria-label="Close">×</button>
+
+        <h2>SELECT CARD</h2>
+        <p class="fuse-description" id="selectDescription">CHOOSE A CARD YOU OWN.</p>
+
+        <div class="select-cards" id="selectCards"></div>
+    </div>
+</div>
+
+<div id="result">
+    <div id="revealedCard"></div>
+    <div id="message"></div>
+</div>
+
+<div class="collection-section">
+
+    <h2>YOUR COLLECTION</h2>
+
+    <div class="collection-controls">
+        <button class="action-button" id="allCardsButton" onclick="toggleCards()">
+            ALL CARDS
+        </button>
+    </div>
+
+    <div class="collection" id="collection"></div>
+
+</div>
+
+<script>
+
+/* MORE MENU FUNCTIONS */
+
+function openMore() {
+    document.getElementById("moreOverlay").style.display = "flex";
+}
+
+function closeMore() {
+    document.getElementById("moreOverlay").style.display = "none";
+}
+
+function closeMoreOnBackdrop(event) {
+    if (event.target.id === "moreOverlay") {
+        closeMore();
+    }
+}
+
+function openBeta() {
+    closeMore();
+    document.getElementById("betaOverlay").style.display = "flex";
+}
+
+function closeBeta() {
+    document.getElementById("betaOverlay").style.display = "none";
+}
+
+function closeBetaOnBackdrop(event) {
+    if (event.target.id === "betaOverlay") {
+        closeBeta();
+    }
+}
+
+function openFuseFromMore() {
+    closeMore();
+    openFuseMachine();
+}
+
+
+/* CARD DATA */
+
+const characters = [
+
+    {
+        name: "ROWAN",
+        symbol: "R",
+        rarity: "COMMON",
+        style: "common",
+        chance: 32,
+        shiny: false,
+        gold: false,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "DOEMP",
+        symbol: "D",
+        rarity: "COMMON",
+        style: "common",
+        chance: 24,
+        shiny: false,
+        gold: false,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "SLIME",
+        symbol: "S",
+        rarity: "UNCOMMON",
+        style: "uncommon",
+        chance: 20,
+        shiny: false,
+        gold: false,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "COOLEST",
+        symbol: "C",
+        rarity: "LEGENDARY",
+        style: "legendary",
+        chance: 4,
+        shiny: false,
+        gold: false,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "ROWAN GOLD",
+        symbol: "R",
+        rarity: "COMMON",
+        style: "common",
+        chance: 10,
+        shiny: false,
+        gold: true,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "DOEMP GOLD",
+        symbol: "D",
+        rarity: "COMMON",
+        style: "common",
+        chance: 7,
+        shiny: false,
+        gold: true,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "SLIME GOLD",
+        symbol: "S",
+        rarity: "UNCOMMON",
+        style: "uncommon",
+        chance: 2.5,
+        shiny: false,
+        gold: true,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "COOLEST GOLD",
+        symbol: "C",
+        rarity: "LEGENDARY",
+        style: "legendary",
+        chance: 0.5,
+        shiny: false,
+        gold: true,
+        pack: "THE CATCH"
+    },
+
+    {
+        name: "CHRISTMAS CAT",
+        symbol: "CC",
+        rarity: "EPIC",
+        style: "epic",
+        chance: 75,
+        shiny: false,
+        gold: false,
+        pack: "CHRISTMAS"
+    },
+
+    {
+        name: "CHRISTMAS CAT SHINY",
+        symbol: "CC",
+        rarity: "EPIC",
+        style: "epic",
+        chance: 25,
+        shiny: true,
+        gold: false,
+        pack: "CHRISTMAS"
+    }
+
+];
+
+
+/* COLLECTION STORAGE */
+
+let collection = {};
+
+try {
+    collection = JSON.parse(localStorage.getItem("theCatchCollection")) || {};
+} catch (error) {
+    collection = {};
+}
+
+let showingAllCards = false;
+
+let cooldowns = {
+    normal: false,
+    christmas: false
+};
+
+function saveCollection() {
+    try {
+        localStorage.setItem("theCatchCollection", JSON.stringify(collection));
+    } catch (error) {
+        console.log("Could not save collection.");
+    }
+}
+
+
+/* CARD DISPLAY */
+
+function getCardClass(character) {
+    let result = character.style;
+
+    if (character.gold) {
+        result += " gold";
+    }
+
+    if (character.shiny) {
+        result += " shiny";
+    }
+
+    return result;
+}
+
+function getCardTypeLabel(character) {
+    if (character.shiny) return "SHINY";
+    if (character.gold) return "GOLD";
+    return "NORMAL";
+}
+
+function createCard(character, ownedCount = 0, showOwned = false) {
+
+    const card = document.createElement("div");
+    card.className = "card " + getCardClass(character);
+
+    if (showOwned && ownedCount === 0) {
+        card.classList.add("not-owned");
+    }
+
+    const cardType = getCardTypeLabel(character);
+
+    card.innerHTML = `
+        <div class="card-symbol">${character.symbol}</div>
+
+        <div class="card-name">${character.name}</div>
+
+        <div class="card-rarity">${character.rarity}</div>
+
+        <div class="card-type">${cardType}</div>
+
+        <div class="card-pack">FROM: ${character.pack} PACK</div>
+
+        ${showOwned ? `<div class="card-pack">OWNED: ${ownedCount}</div>` : ""}
+    `;
+
+    return card;
+}
+
+
+/* PACK OPENING */
+
+function openPack(packType) {
+
+    if (cooldowns[packType]) {
+        return;
+    }
+
+    let availableCards;
+
+    if (packType === "normal") {
+        availableCards = characters.filter(card => card.pack === "THE CATCH");
+    } else {
+        availableCards = characters.filter(card => card.pack === "CHRISTMAS");
+    }
+
+    const totalChance = availableCards.reduce(
+        (total, card) => total + card.chance,
+        0
+    );
+
+    let random = Math.random() * totalChance;
+    let selectedCard = availableCards[0];
+
+    for (const card of availableCards) {
+        random -= card.chance;
+
+        if (random <= 0) {
+            selectedCard = card;
+            break;
+        }
+    }
+
+    const cardId = selectedCard.name;
+
+    collection[cardId] = (collection[cardId] || 0) + 1;
+
+    saveCollection();
+
+    document.getElementById("result").style.display = "block";
+
+    const revealed = document.getElementById("revealedCard");
+    revealed.innerHTML = "";
+
+    revealed.appendChild(createCard(selectedCard));
+
+    document.getElementById("message").textContent =
+        "CARD ADDED TO YOUR COLLECTION!";
+
+    updateCollection();
+
+    startCooldown(packType);
+}
+
+
+/* PACK COOLDOWN */
+
+function startCooldown(packType) {
+
+    cooldowns[packType] = true;
+
+    const packElement = document.getElementById(
+        packType === "normal" ? "normalPack" : "christmasPack"
+    );
+
+    const cooldownElement = document.getElementById(
+        packType === "normal" ? "normalCooldown" : "christmasCooldown"
+    );
+
+    packElement.classList.add("cooldown");
+
+    let remaining = 5;
+
+    cooldownElement.textContent = "COOLDOWN: " + remaining + "s";
+
+    const timer = setInterval(() => {
+
+        remaining--;
+
+        if (remaining > 0) {
+            cooldownElement.textContent = "COOLDOWN: " + remaining + "s";
+        } else {
+            clearInterval(timer);
+
+            cooldowns[packType] = false;
+
+            packElement.classList.remove("cooldown");
+            cooldownElement.textContent = "";
+        }
+
+    }, 1000);
+}
+
+
+/* COLLECTION FILTER */
+
+function toggleCards() {
+
+    showingAllCards = !showingAllCards;
+
+    const button = document.getElementById("allCardsButton");
+
+    button.textContent = showingAllCards
+        ? "SHOW OWNED CARDS"
+        : "ALL CARDS";
+
+    updateCollection();
+}
+
+
+/* FUSE MACHINE */
+
+let fuseSlots = [null, null, null, null, null];
+let activeFuseSlot = 0;
+
+function openFuseMachine() {
+    document.getElementById("fuseOverlay").style.display = "flex";
+    document.getElementById("fuseStatus").textContent = "";
+    renderFuseSlots();
+}
+
+function closeFuseMachine() {
+    document.getElementById("fuseOverlay").style.display = "none";
+    closeCardSelector();
+}
+
+function closeFuseOnBackdrop(event) {
+    if (event.target.id === "fuseOverlay") {
+        closeFuseMachine();
+    }
+}
+
+
+/* DISPLAY FUSE SLOTS */
+
+function renderFuseSlots() {
+
+    const container = document.getElementById("fuseSlots");
+    container.innerHTML = "";
+
+    fuseSlots.forEach((cardName, index) => {
+
+        const slot = document.createElement("div");
+        slot.className = "fuse-slot";
+
+        if (!cardName) {
+
+            slot.innerHTML = `
+                <div class="plus">+</div>
+                <div class="slot-type">EMPTY SLOT</div>
+            `;
+
+            slot.onclick = () => openCardSelector(index);
+
+        } else {
+
+            const character = characters.find(card => card.name === cardName);
+
+            slot.innerHTML = `
+                <div class="slot-name">${character.symbol} ${character.name}</div>
+                <div class="slot-type">${getCardTypeLabel(character)}</div>
+                <button class="slot-remove" title="Remove card">×</button>
+            `;
+
+            slot.onclick = () => openCardSelector(index);
+
+            slot.querySelector(".slot-remove").onclick = (event) => {
+
+                event.stopPropagation();
+
+                fuseSlots[index] = null;
+
+                renderFuseSlots();
+
+                document.getElementById("fuseStatus").textContent = "";
+            };
+        }
+
+        container.appendChild(slot);
+    });
+}
+
+
+/* SELECT CARD MENU */
+
+function openCardSelector(slotIndex) {
+
+    activeFuseSlot = slotIndex;
+
+    const alreadyChosen = fuseSlots.find(name => name !== null);
+    const requiredCardName = alreadyChosen || null;
+
+    const container = document.getElementById("selectCards");
+    const description = document.getElementById("selectDescription");
+
+    container.innerHTML = "";
+
+    if (requiredCardName) {
+
+        description.textContent =
+            "ONLY " + requiredCardName + " CAN BE ADDED. ALL 5 MUST MATCH.";
+
+    } else {
+
+        description.textContent =
+            "CHOOSE A CARD YOU OWN. ALL 5 SLOTS MUST USE THE SAME CARD.";
+
+    }
+
+    const ownedCards = characters.filter(character =>
+        (collection[character.name] || 0) > 0
+    );
+
+    if (ownedCards.length === 0) {
+        container.innerHTML = "<p>YOU DON'T OWN ANY CARDS YET.</p>";
+    }
+
+    ownedCards.forEach(character => {
+
+        const chosenCount = fuseSlots.filter(
+            name => name === character.name
+        ).length;
+
+        const ownedCount = collection[character.name] || 0;
+
+        const isDifferentCard = requiredCardName &&
+            character.name !== requiredCardName;
+
+        const isAlreadyFull = chosenCount >= ownedCount;
+
+        const isCurrentSlotSame = fuseSlots[slotIndex] === character.name;
+
+        const button = document.createElement("button");
+
+        button.className = "card select-card " + getCardClass(character);
+
+        button.disabled = isDifferentCard || (isAlreadyFull && !isCurrentSlotSame);
+
+        const typeLabel = getCardTypeLabel(character);
+
+        button.innerHTML = `
+            <div class="card-symbol">${character.symbol}</div>
+            <div class="card-name">${character.name}</div>
+            <div class="card-rarity">${character.rarity}</div>
+            <div class="card-type">${typeLabel}</div>
+            <div class="card-pack">OWNED: ${ownedCount - chosenCount + (isCurrentSlotSame ? 1 : 0)}</div>
+        `;
+
+        button.onclick = () => chooseFuseCard(character.name);
+
+        container.appendChild(button);
+    });
+
+    document.getElementById("selectOverlay").style.display = "flex";
+}
+
+
+/* ADD CARD TO SLOT */
+
+function chooseFuseCard(cardName) {
+
+    const currentCard = characters.find(card => card.name === cardName);
+
+    if (!currentCard) return;
+
+    const requiredCard = fuseSlots.find(name => name !== null);
+
+    if (requiredCard && requiredCard !== cardName) {
+
+        document.getElementById("selectDescription").textContent =
+            "ALL 5 CARDS MUST BE EXACTLY THE SAME!";
+
+        return;
+    }
+
+    const countAlreadyInOtherSlots = fuseSlots.filter(
+        (name, index) => name === cardName && index !== activeFuseSlot
+    ).length;
+
+    if (countAlreadyInOtherSlots >= (collection[cardName] || 0)) {
+
+        document.getElementById("selectDescription").textContent =
+            "YOU DON'T OWN ENOUGH COPIES OF THIS CARD.";
+
+        return;
+    }
+
+    fuseSlots[activeFuseSlot] = cardName;
+
+    closeCardSelector();
+
+    renderFuseSlots();
+
+    const selectedCount = fuseSlots.filter(name => name === cardName).length;
+
+    document.getElementById("fuseStatus").textContent =
+        selectedCount + "/5 " + cardName + " SELECTED";
+}
+
+
+/* CLOSE SELECT CARD MENU */
+
+function closeCardSelector() {
+    document.getElementById("selectOverlay").style.display = "none";
+}
+
+function closeSelectOnBackdrop(event) {
+    if (event.target.id === "selectOverlay") {
+        closeCardSelector();
+    }
+}
+
+
+/* FUSE BUTTON */
+
+function tryFuse() {
+    document.getElementById("fuseStatus").textContent = "COMING SOON!";
+}
+
+
+/* UPDATE COLLECTION */
+
+function updateCollection() {
+
+    const container = document.getElementById("collection");
+
+    container.innerHTML = "";
+
+    let cardsToShow;
+
+    if (showingAllCards) {
+
+        cardsToShow = characters;
+
+    } else {
+
+        cardsToShow = characters.filter(
+            character => (collection[character.name] || 0) > 0
+        );
+
+    }
+
+    if (cardsToShow.length === 0) {
+
+        container.innerHTML = "<p>NO CARDS YET. OPEN A PACK!</p>";
+
+        return;
+    }
+
+    cardsToShow.forEach(character => {
+
+        const owned = collection[character.name] || 0;
+
+        container.appendChild(
+            createCard(character, owned, showingAllCards)
+        );
+
+    });
+}
+
+
+/* INITIAL LOAD */
+
+updateCollection();
+
+</script>
+
+</body>
+</html>
