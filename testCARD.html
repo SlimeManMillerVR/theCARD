@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>testCARD</title>
+<title>theCARD</title>
 
 <style>
 * {
@@ -420,6 +420,11 @@ h2 {
     color: white;
 }
 
+.fuse-action:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
 .fuse-status {
     min-height: 20px;
     color: #aeb8c8;
@@ -476,6 +481,107 @@ h2 {
 
 .select-card .card-pack {
     font-size: 8px;
+}
+
+/* FUSION ANIMATION */
+
+.fuse-panel {
+    isolation: isolate;
+}
+
+.fuse-panel.fusing {
+    animation: fuseShake .13s linear infinite, fuseWhiten 2.7s ease-in forwards;
+    border-color: #fff;
+}
+
+.fuse-panel.fusing .fuse-slot {
+    animation: slotWhiten 2.7s ease-in forwards;
+}
+
+.fuse-particle-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 5;
+    border-radius: 10px;
+}
+
+.fuse-particle {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 10px 3px rgba(255,255,255,.9);
+    animation: particleBurst 1.15s ease-out forwards;
+}
+
+.fuse-panel.fuse-finished {
+    animation: fuseFinish .35s ease-out;
+}
+
+@keyframes fuseShake {
+    0% { transform: translate(0, 0) rotate(0); }
+    25% { transform: translate(-3px, 1px) rotate(-.25deg); }
+    50% { transform: translate(3px, -1px) rotate(.25deg); }
+    75% { transform: translate(-2px, -1px) rotate(-.15deg); }
+    100% { transform: translate(2px, 1px) rotate(.15deg); }
+}
+
+@keyframes fuseWhiten {
+    0% { background: #20242c; box-shadow: 0 0 35px rgba(40,110,255,.25); }
+    55% { background: #9da5b1; box-shadow: 0 0 35px rgba(255,255,255,.5); }
+    100% { background: #fff; box-shadow: 0 0 55px rgba(255,255,255,.95); }
+}
+
+@keyframes slotWhiten {
+    0% { background: #171b22; border-color: #6683b5; }
+    65% { background: #cbd0d8; border-color: #fff; }
+    100% { background: #fff; border-color: #fff; }
+}
+
+@keyframes particleBurst {
+    0% { opacity: 0; transform: translate(0, 0) scale(.3); }
+    15% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0); }
+}
+
+@keyframes fuseFinish {
+    from { transform: scale(1.015); }
+    to { transform: scale(1); }
+}
+
+.fuse-panel.fusing h2,
+.fuse-panel.fusing .fuse-description,
+.fuse-panel.fusing .fuse-slot,
+.fuse-panel.fusing .fuse-action {
+    position: relative;
+    z-index: 2;
+}
+
+.fuse-panel.fusing h2,
+.fuse-panel.fusing .fuse-description,
+.fuse-panel.fusing .fuse-slot,
+.fuse-panel.fusing .fuse-action {
+    color: #222;
+}
+
+.fuse-panel.fusing .fuse-action {
+    background: #fff;
+    border-color: #fff;
+}
+
+.fuse-panel.fusing .fuse-close {
+    z-index: 8;
+    background: #d8323e;
+}
+
+.fuse-panel.fusing .fuse-status {
+    position: relative;
+    z-index: 8;
+    color: #222;
+    font-weight: 900;
 }
 
 /* MORE MENU */
@@ -732,7 +838,8 @@ h2 {
 
 <!-- FUSE MACHINE -->
 <div class="fuse-overlay" id="fuseOverlay" onclick="closeFuseOnBackdrop(event)">
-    <div class="fuse-panel">
+    <div class="fuse-panel" id="fusePanel">
+        <div class="fuse-particle-layer" id="fuseParticleLayer"></div>
         <button class="fuse-close" onclick="closeFuseMachine()" aria-label="Close">×</button>
 
         <h2>FUSE MACHINE</h2>
@@ -932,15 +1039,12 @@ const characters = [
 ];
 
 
-/* COLLECTION STORAGE */
+/* COLLECTION STORAGE - TEST MODE */
+
+// TEST PAGE ONLY: collection is temporary and resets when this page reloads.
+// It does not read from or write to index.html's saved collection.
 
 let collection = {};
-
-try {
-    collection = JSON.parse(localStorage.getItem("theCatchCollection")) || {};
-} catch (error) {
-    collection = {};
-}
 
 let showingAllCards = false;
 
@@ -950,11 +1054,7 @@ let cooldowns = {
 };
 
 function saveCollection() {
-    try {
-        localStorage.setItem("theCatchCollection", JSON.stringify(collection));
-    } catch (error) {
-        console.log("Could not save collection.");
-    }
+    // Saving is intentionally disabled on testCARD.html.
 }
 
 
@@ -1123,6 +1223,7 @@ function toggleCards() {
 
 let fuseSlots = [null, null, null, null, null];
 let activeFuseSlot = 0;
+let fuseInProgress = false;
 
 function openFuseMachine() {
     document.getElementById("fuseOverlay").style.display = "flex";
@@ -1131,12 +1232,13 @@ function openFuseMachine() {
 }
 
 function closeFuseMachine() {
+    if (fuseInProgress) return;
     document.getElementById("fuseOverlay").style.display = "none";
     closeCardSelector();
 }
 
 function closeFuseOnBackdrop(event) {
-    if (event.target.id === "fuseOverlay") {
+    if (event.target.id === "fuseOverlay" && !fuseInProgress) {
         closeFuseMachine();
     }
 }
@@ -1195,6 +1297,8 @@ function renderFuseSlots() {
 /* SELECT CARD MENU */
 
 function openCardSelector(slotIndex) {
+
+    if (fuseInProgress) return;
 
     activeFuseSlot = slotIndex;
 
@@ -1270,6 +1374,8 @@ function openCardSelector(slotIndex) {
 
 function chooseFuseCard(cardName) {
 
+    if (fuseInProgress) return;
+
     const currentCard = characters.find(card => card.name === cardName);
 
     if (!currentCard) return;
@@ -1322,10 +1428,123 @@ function closeSelectOnBackdrop(event) {
 }
 
 
+/* FUSE PARTICLES */
+
+function createFuseParticles() {
+
+    const layer = document.getElementById("fuseParticleLayer");
+    layer.innerHTML = "";
+
+    const panel = document.getElementById("fusePanel");
+    const width = panel.clientWidth;
+    const height = panel.clientHeight;
+
+    for (let i = 0; i < 42; i++) {
+
+        const particle = document.createElement("span");
+
+        particle.className = "fuse-particle";
+
+        particle.style.left = (width * 0.5) + "px";
+        particle.style.top = (height * 0.52) + "px";
+
+        const angle = (Math.PI * 2 * i) / 42;
+        const distance = 55 + Math.random() * Math.min(width, height) * 0.42;
+
+        particle.style.setProperty(
+            "--dx",
+            (Math.cos(angle) * distance) + "px"
+        );
+
+        particle.style.setProperty(
+            "--dy",
+            (Math.sin(angle) * distance) + "px"
+        );
+
+        particle.style.animationDelay =
+            (Math.random() * 0.22) + "s";
+
+        layer.appendChild(particle);
+    }
+}
+
+
 /* FUSE BUTTON */
 
 function tryFuse() {
-    document.getElementById("fuseStatus").textContent = "COMING SOON!";
+
+    if (fuseInProgress) return;
+
+    const selectedCards = fuseSlots.filter(name => name !== null);
+    const fuseStatus = document.getElementById("fuseStatus");
+
+    if (selectedCards.length !== 5) {
+        fuseStatus.textContent = "YOU NEED 5 CARDS!";
+        return;
+    }
+
+    const cardName = selectedCards[0];
+
+    if (!selectedCards.every(name => name === cardName)) {
+        fuseStatus.textContent = "ALL 5 CARDS MUST BE THE SAME!";
+        return;
+    }
+
+    if ((collection[cardName] || 0) < 5) {
+        fuseStatus.textContent = "YOU DON'T OWN 5 COPIES OF THIS CARD!";
+        return;
+    }
+
+    fuseInProgress = true;
+
+    const panel = document.getElementById("fusePanel");
+    const fuseButton = panel.querySelector(".fuse-action");
+
+    fuseButton.disabled = true;
+    fuseButton.textContent = "FUSING...";
+
+    fuseStatus.textContent = "FUSING...";
+
+    panel.classList.remove("fuse-finished");
+    panel.classList.add("fusing");
+
+    // Show white particles after the white flash has started.
+    setTimeout(() => {
+        createFuseParticles();
+    }, 1150);
+
+    // Finish the fusion animation.
+    setTimeout(() => {
+
+        panel.classList.remove("fusing");
+        panel.classList.add("fuse-finished");
+
+        // Remove the five cards used in the fusion.
+        collection[cardName] -= 5;
+
+        if (collection[cardName] <= 0) {
+            delete collection[cardName];
+        }
+
+        // Clear all five machine slots.
+        fuseSlots = [null, null, null, null, null];
+
+        renderFuseSlots();
+        updateCollection();
+
+        fuseStatus.textContent = "FUSE SUCCESSFUL!";
+
+        fuseButton.textContent = "FUSE";
+        fuseButton.disabled = false;
+
+        fuseInProgress = false;
+
+        setTimeout(() => {
+            panel.classList.remove("fuse-finished");
+            document.getElementById("fuseParticleLayer").innerHTML = "";
+        }, 450);
+
+    }, 2700);
 }
 
 
