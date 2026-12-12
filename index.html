@@ -491,66 +491,123 @@ h2 {
     padding: 15px;
 }
 
+.main-menu-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 25px auto 10px;
+    padding: 0 12px;
+}
+
+.main-menu-buttons .fuse-open-button {
+    margin: 5px;
+}
+
+.more-main-button {
+    min-height: 48px;
+    min-width: 150px;
+    background: #292f3a;
+    border: 2px solid #8995a8;
+    letter-spacing: 1px;
+}
+
+.more-main-button:hover {
+    background: #414b5b;
+    color: white;
+}
+
 .more-panel {
     position: relative;
-    width: min(430px, 95%);
-    background: #555;
-    border: 3px solid #888;
-    border-radius: 10px;
-    padding: 35px 20px 25px;
+    width: min(460px, 95%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(145deg, #252c38, #171c25);
+    border: 3px solid #397dff;
+    border-radius: 14px;
+    padding: 34px 24px 26px;
+    box-shadow: 0 0 35px rgba(40,110,255,.25);
+    animation: menuAppear .18s ease-out;
 }
 
 .more-panel h2 {
     margin: 5px 0 22px;
+    letter-spacing: 3px;
+    font-size: 25px;
 }
 
 .more-close {
     position: absolute;
-    top: 8px;
-    right: 8px;
-    background: #1769ff;
+    top: 9px;
+    right: 9px;
+    background: #d8323e;
     color: white;
-    border: none;
-    border-radius: 5px;
+    border: 2px solid #ff7a83;
+    border-radius: 6px;
     font-size: 23px;
-    width: 35px;
-    height: 35px;
+    font-weight: bold;
+    width: 36px;
+    height: 36px;
+    line-height: 30px;
     padding: 0;
     cursor: pointer;
+    transition: background .15s, transform .15s;
+}
+
+.more-close:hover {
+    background: #ff4654;
+    transform: scale(1.06);
 }
 
 .more-option {
     display: block;
     width: 100%;
     padding: 17px;
-    margin: 15px 0;
-    border: none;
-    border-radius: 5px;
+    margin: 14px 0;
+    border: 2px solid transparent;
+    border-radius: 8px;
     color: white;
     font-size: 16px;
     font-weight: 900;
+    letter-spacing: 1px;
     cursor: pointer;
+    transition: transform .15s, filter .15s, box-shadow .15s;
+}
+
+.more-option:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.15);
 }
 
 .more-fuse {
-    background: #1769ff;
+    background: linear-gradient(135deg, #2878ff, #1249b5);
+    border-color: #75aaff;
+    box-shadow: 0 4px 15px rgba(23,105,255,.22);
 }
 
 .more-fuse:hover {
-    background: #3982ff;
+    box-shadow: 0 5px 20px rgba(23,105,255,.4);
 }
 
 .more-beta {
-    background: #159447;
+    background: linear-gradient(135deg, #20a957, #126c37);
+    border-color: #63df91;
+    box-shadow: 0 4px 15px rgba(32,184,91,.18);
 }
 
 .more-beta:hover {
-    background: #20b85b;
+    box-shadow: 0 5px 20px rgba(32,184,91,.35);
 }
 
 .beta-panel {
-    background: #176b35;
+    background: linear-gradient(145deg, #1d3829, #101e17);
     border: 3px solid #32bd65;
+    box-shadow: 0 0 35px rgba(40,220,110,.2);
+}
+
+.beta-panel h2 {
+    color: #d9ffe5;
 }
 
 .beta-text {
@@ -558,6 +615,33 @@ h2 {
     font-weight: bold;
     line-height: 1.8;
     margin: 25px 0;
+    padding: 20px 15px;
+    color: #e0ffe9;
+    background: rgba(0,0,0,.25);
+    border: 1px solid rgba(90,220,130,.45);
+    border-radius: 8px;
+}
+
+@keyframes menuAppear {
+    from { opacity: 0; transform: translateY(8px) scale(.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media(max-width: 450px) {
+    .main-menu-buttons {
+        gap: 5px;
+    }
+
+    .main-menu-buttons .fuse-open-button,
+    .main-menu-buttons .more-main-button {
+        min-width: 135px;
+        padding: 13px 16px;
+        font-size: 12px;
+    }
+
+    .more-panel {
+        padding: 32px 17px 22px;
+    }
 }
 
 @media(max-width: 520px) {
@@ -628,7 +712,10 @@ h2 {
 
 </div>
 
-<button class="action-button" onclick="openMore()">MORE</button>
+<div class="main-menu-buttons">
+    <button class="fuse-open-button" onclick="openFuseMachine()">FUSE MACHINE</button>
+    <button class="action-button more-main-button" onclick="openMore()">MORE</button>
+</div>
 
 <!-- MORE MENU -->
 <div class="more-overlay" id="moreOverlay" onclick="closeMoreOnBackdrop(event)">
